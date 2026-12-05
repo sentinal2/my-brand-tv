@@ -204,6 +204,9 @@
         <h2 style="margin-top:22px">Sleep when idle</h2>
         <p>Saves power and protects the screen.</p>
         <div class="seg" id="sleepSeg"><button data-v="">Don't change</button><button data-v="5">5 min</button><button data-v="15" class="on">15 min</button><button data-v="60">1 hour</button></div>
+        <h2 style="margin-top:22px">Home button</h2>
+        <p>Turn off Android TV's home screen so My-Brand-TV becomes the only home, including the Home button and power-on. Install My-Brand-TV first (on the right). Undo turns it back on.</p>
+        <div class="seg" id="homeSeg"><button data-v="" class="on">Don't change</button><button data-v="only">Only My-Brand-TV</button></div>
         <div style="margin-top:20px"><button class="btn primary" id="tweakBtn">Apply</button></div>
         <div class="msg" id="tweakMsg"></div>
       </div>
@@ -397,14 +400,23 @@
 
   // ---------------------------------------------------------------- speed + launcher
   function seg(id) { each($(id).children, function (b) { b.onclick = function () { each($(id).children, function (x) { x.classList.toggle("on", x === b); }); }; }); }
-  seg("animSeg"); seg("sleepSeg");
+  seg("animSeg"); seg("sleepSeg"); seg("homeSeg");
   function segVal(id) { var b = $(id).querySelector(".on"); return b ? b.getAttribute("data-v") : null; }
   $("tweakBtn").onclick = function () {
-    var sl = segVal("sleepSeg");
-    msg($("tweakMsg"), "Applying…");
-    api("/api/cleaner/tweak", { serial: serial, animations: segVal("animSeg"), sleep: sl ? Number(sl) : null }).then(function (r) {
-      msg($("tweakMsg"), r.ok ? "Done. The old values are in backup " + r.backup + "." : (r.error || "Some settings didn't apply."), r.ok ? "ok" : "err");
-    });
+    var sl = segVal("sleepSeg"), onlyHome = segVal("homeSeg") === "only";
+    function apply() {
+      msg($("tweakMsg"), "Applying…");
+      api("/api/cleaner/tweak", { serial: serial, animations: segVal("animSeg"), sleep: sl ? Number(sl) : null }).then(function (r) {
+        var text = r.ok ? "Done. The old values are in backup " + r.backup + "." : (r.error || "Some settings didn't apply."), good = r.ok;
+        if (!onlyHome) return msg($("tweakMsg"), text, good ? "ok" : "err");
+        return api("/api/cleaner/makehome", { serial: serial }).then(function (h) {
+          text += " Home button: " + (h.error || h.message) + (h.backup ? " (backup " + h.backup + ")" : "");
+          msg($("tweakMsg"), text, good && h.ok ? "ok" : "err");
+        });
+      });
+    }
+    if (!onlyHome) return apply();
+    ask("Make My-Brand-TV the only home screen?", "This turns off Android TV's own home screen (never Google TV's). A backup is saved first, and if the TV doesn't switch it is put back at once. Undo turns it back on.", apply);
   };
   $("launcherBtn").onclick = function () {
     if (!apkBuilt) return msg($("launcherMsg"), "The Android app isn't built yet. On this computer run:  python android/build_apk.py", "err");

@@ -68,6 +68,7 @@ Use the arrow keys, Enter and Esc, exactly like a remote. Press `S` on the home 
 2. Open `http://localhost:4940/cleaner/`, type the TV's IP and press **Connect**. Press **Allow** on the TV.
 3. Review the list. Only `safe` apps are pre-selected. `never` apps are locked.
 4. Press **Turn off selected**. A backup is written before anything changes.
+   In **Speed & home**, the **Home button → Only My-Brand-TV** setting turns off Android TV's own home screen, so the Home button and power-on open My-Brand-TV. It's only offered for the classic Android TV home screen, never Google TV's. If the TV doesn't switch, the old home screen is put back at once.
 5. When you're done, turn USB/Network debugging **off** again on the TV.
 
 The safety rules are enforced by the server, not only by the page:

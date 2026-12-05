@@ -561,3 +561,54 @@ def install_launcher(serial):
         return {"ok": True, "message": msg, "home": home, "backup": os.path.basename(path)[:-5]}
     finally:
         LOCK.release()
+
+
+# Stock home screens that can be turned off once My-Brand-TV is ready to replace them. Never Google TV's
+# (launcherx): turning that off can make the TV restart in a loop. Other makers' home screens are unknown here.
+REPLACEABLE_HOMES = ("com.google.android.tvlauncher", "com.google.android.leanbacklauncher")
+
+
+def make_home(serial):
+    """Make My-Brand-TV the only home screen by turning off the TV's stock one, when Android ignores
+    set-home-activity because the stock home has a higher priority. Backed up first; checked after;
+    put back by itself if the TV still doesn't use My-Brand-TV. Undo restores the old home."""
+    check_serial(serial)
+    if not LOCK.acquire(blocking=False):
+        return {"ok": False, "error": "Another change is still running."}
+    try:
+        home = current_home(serial)
+        if home and home.startswith(LAUNCHER + "/"):
+            return {"ok": True, "message": "My-Brand-TV is already the home screen.", "home": home}
+        _, homes = shell(serial, "pm query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME", 15)
+        _, enabled = shell(serial, "pm list packages -e " + LAUNCHER, 15)
+        if LAUNCHER_ACTIVITY not in homes or ("package:" + LAUNCHER) not in enabled.split():
+            return {"ok": False, "error": "Install My-Brand-TV on the TV first (the button above)."}
+        stock = home.split("/")[0] if home else None
+        if stock not in REPLACEABLE_HOMES:
+            return {"ok": False, "error": "This TV's home screen (%s) can't be replaced safely from here. "
+                                          "My-Brand-TV still opens from the apps list and at power-on." % (stock or "unknown")}
+        path, b = _new_backup(serial, "launcher")
+        b["packages"].append({"pkg": stock, "was_enabled": True, "changed": False})
+        _write(path, b)                                           # written before the change
+        rc, out = shell(serial, "pm disable-user --user 0 " + stock, 30)
+        b["packages"][-1]["changed"] = rc == 0 and "disabled" in out.lower()
+        _write(path, b)
+        if not b["packages"][-1]["changed"]:
+            return {"ok": False, "error": "The TV refused: " + out[:160], "backup": os.path.basename(path)[:-5]}
+        shell(serial, "cmd package set-home-activity " + LAUNCHER_ACTIVITY, 15)
+        now = current_home(serial)
+        if not (now and now.startswith(LAUNCHER + "/")):
+            # the TV didn't switch: put its own home screen straight back rather than leave it without one
+            rc2, out2 = shell(serial, "pm enable --user 0 " + stock, 30)
+            if rc2 != 0 or "enabled" not in out2.lower():
+                shell(serial, "pm enable " + stock, 30)
+            b["packages"][-1]["changed"] = False
+            b["note"] = "rolled back: home stayed %s" % now
+            _write(path, b)
+            return {"ok": False, "error": "The TV didn't switch, so its own home screen was put straight back.",
+                    "backup": os.path.basename(path)[:-5]}
+        shell(serial, "input keyevent KEYCODE_HOME", 10)
+        return {"ok": True, "home": now, "backup": os.path.basename(path)[:-5],
+                "message": "Done. Home and power-on now open My-Brand-TV. Undo brings the TV's own home screen back."}
+    finally:
+        LOCK.release()

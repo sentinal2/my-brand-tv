@@ -381,6 +381,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(cleaner.tweak(d.get("serial"), d.get("animations"), d.get("sleep")))
                 if p == "/api/cleaner/launcher":
                     return self.send_json(cleaner.install_launcher(d.get("serial")))
+                if p == "/api/cleaner/makehome":
+                    return self.send_json(cleaner.make_home(d.get("serial")))
             except ValueError as e:
                 return self.send_json({"ok": False, "error": str(e)})
             return self.send_error(404)
