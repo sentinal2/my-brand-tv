@@ -2,6 +2,21 @@
 
 **A calm, ad-free home screen for any TV, plus a one-click cleaner for slow Android TVs.**
 
+![The My-Brand-TV home screen](docs/screenshots/tv-home.jpg)
+
+My-Brand-TV replaces the cluttered, ad-filled home screen of an Android TV or Google TV with your own: just your apps, a photo or wallpaper you like, the time and the weather. It also comes with a **cleaner** that runs on your computer and makes a slow TV fast again by turning off the apps you don't use. Nothing is uninstalled, and everything can be undone.
+
+It's free, has no ads and no accounts, and works in **English, Hebrew and Arabic**.
+
+**[Download the latest release](https://github.com/sentinal2/my-brand-tv/releases/latest)**: the Android TV app (`MyBrandTV-x.y.apk`) and the source code.
+
+| | |
+|---|---|
+| ![Appearance: change designs, backgrounds, tiles and fonts live](docs/screenshots/tv-appearance.jpg) | ![Wallpaper Studio: make your own wallpaper on the TV](docs/screenshots/tv-studio.jpg) |
+| **Appearance.** Change the design, background, layout, tiles, labels, font and clock. The home screen behind it changes as you go. | **Wallpaper Studio.** Make your own wallpaper on the TV: 10 styles, 16 color palettes, endless variations. Free and offline. |
+| ![The cleaner page on a computer](docs/screenshots/cleaner-2-clean-up.jpg) | ![Hebrew, right to left](docs/screenshots/tv-home-hebrew.jpg) |
+| **The cleaner.** Every app on the TV, sorted into groups. Only apps that are safe to turn off are pre-selected. | **Hebrew and Arabic.** The whole screen turns right to left, including the arrow keys on the remote. |
+
 My-Brand-TV combines the best ideas from four projects into one app:
 
 | From | What My-Brand-TV keeps |
@@ -15,9 +30,19 @@ The paid Higgsfield AI Studio is gone. In its place is **Wallpaper Studio**, a f
 
 ---
 
+## Contents
+
+- [What you get](#what-you-get)
+- [Set it up on your TV, step by step](#set-it-up-on-your-tv-step-by-step)
+- [Other ways to use it](#other-ways-to-use-it)
+- [Screenshots](#screenshots)
+- [The cleaner's safety rules](#the-cleaners-safety-rules)
+- [Privacy](#privacy)
+
 ## What you get
 
 - **Home screen.** Your apps on glass tiles over one of 20 photos (12 of them nature scenes), one of your own photos, or a wallpaper you made. There are 8 designs and 7 layouts (Grid, App icons, Spotlight, Mosaic, Sidebar, Dock and Minimal), plus tile, label, logo, font and clock options. Every change shows live.
+- **Quick buttons** at the top right: Wallpaper Studio, Appearance, Weather, HDMI inputs, Wi-Fi, the TV's own settings and My-Brand-TV settings.
 - **Wallpaper Studio** (free and offline). It has 10 styles (Silk, Aurora, Peaks, Waves, Dunes, Nebula, Bokeh, Prism, Retro and Orbs) and 16 color palettes, with light, detail and film-grain controls and endless variations. Each wallpaper is stored as a small recipe, so saving one takes a few bytes and nothing is uploaded.
 - **Weather.** The current conditions sit under the clock, and a full screen shows the next 12 hours and the next 6 days. Data comes from [Open-Meteo](https://open-meteo.com): free, with no key and no account.
 - **Screensaver.** Choose a clock with the weather, or a wallpaper slideshow with a slow zoom. The card drifts every minute so nothing burns into an OLED screen.
@@ -27,36 +52,116 @@ The paid Higgsfield AI Studio is gone. In its place is **Wallpaper Studio**, a f
 - **Languages.** English, Hebrew (עברית) and Arabic (العربية), in Settings → Language. Hebrew and Arabic turn the whole screen right to left: the clock, tiles, menus and arrow keys are mirrored. The phone remote is still in English.
 - **Phone remote.** Scan a QR code on the TV. Your phone gets a d-pad, shortcuts and app launching, can switch designs and backgrounds, and has a full wallpaper studio that sends straight to the TV.
 - **Your photos.** On the phone, open *Look* and tap **Add photos**. The phone shrinks each picture to TV size before sending it, which also removes location and camera data. You can keep up to 40 photos, and the screensaver slideshow uses them too. This works both with your computer and with the Android TV app.
-- **TV Cleaner** (on your computer). It connects to an Android TV or Google TV over Wi-Fi and sorts every app into five groups: `safe`, `review`, `keep`, `yours` and `never`. It turns off the ones you pick, speeds up animations, sets the sleep timer, installs the My-Brand-TV launcher, and undoes any change with one click.
+- **The cleaner** (on your computer, in English, Hebrew or Arabic). It connects to an Android TV or Google TV over Wi-Fi and sorts every app into five groups: `safe`, `review`, `keep`, `yours` and `never`. It turns off the ones you pick, speeds up animations, sets the sleep timer, installs the My-Brand-TV app, and undoes any change with one click.
 - **Android TV app.** The same home screen as a real launcher. It lists and opens the apps installed on the TV and handles the TV remote's Home and Back buttons. It also has:
   - a **phone remote** built in. The TV serves it itself, so the computer can stay off: Settings → Connect your phone.
   - quick buttons for **HDMI inputs** (one press lists HDMI 1, 2, 3…, OK switches), **Wi-Fi** (opens the TV's Wi-Fi settings) and the **TV's own settings**.
   - **start at power-on**: it opens when the TV finishes starting up.
 
-## Quick start
+## Set it up on your TV, step by step
 
-You need Python 3, with no extra packages.
+This puts My-Brand-TV on an **Android TV or Google TV** (Xiaomi Mi TV, Sony, TCL, Philips, Nvidia Shield, Chromecast with Google TV and others). You do it once, from a Windows, Mac or Linux computer that is **on the same Wi-Fi as the TV**. It takes about 10 minutes. After that the computer can stay off.
+
+### What you need on the computer
+
+1. **Python 3.** On Windows, get it from [python.org](https://www.python.org/downloads/) and tick *Add Python to PATH* while installing. Macs and Linux usually have it already.
+2. **adb** (Android's free *platform-tools*). The cleaner uses it to talk to the TV.
+   - Windows: `winget install Google.PlatformTools` in a terminal, or unzip [platform-tools](https://developer.android.com/tools/releases/platform-tools) to `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
+   - Mac: `brew install android-platform-tools`.
+   - Linux: `sudo apt install adb` (or your distribution's package).
+3. **My-Brand-TV** from the [latest release](https://github.com/sentinal2/my-brand-tv/releases/latest):
+   - download **Source code (zip)** and unzip it anywhere;
+   - download **MyBrandTV-x.y.apk**, rename it to `MyBrandTV.apk` and put it in the unzipped folder under `android/build/` (create the `build` folder).
+
+### Step 1: Start the cleaner
+
+Double-click `run-windows.bat` (Windows) or `run-mac.command` (Mac), or run `python3 server.py` in the folder. Keep that window open. Then open **`http://localhost:4940/cleaner/`** in your browser.
+
+The cleaner only opens on the computer it runs on. Other devices on your network can't reach it.
+
+Pick **English**, **עברית** or **العربية** at the top of the page.
+
+### Step 2: Turn on developer mode on the TV
+
+The page shows these steps too:
+
+1. On the TV: **Settings → System** (or *Device Preferences*) **→ About**, then press OK on **Build** 7 times. The TV says you're now a developer.
+2. Go back to **Developer options** and turn on **USB debugging** (and **Network debugging** if you see it).
+3. Find the TV's IP address under **Settings → Network** (it looks like `192.168.1.50`).
+
+### Step 3: Connect
+
+Type the TV's IP address and press **Connect**. The TV asks *"Allow USB debugging?"*: tick **Always allow** and press **Allow**. The TV then shows under *Your TVs*. Press **Use this TV**.
+
+![Step 1 of the cleaner: connect to the TV](docs/screenshots/cleaner-1-connect.jpg)
+
+*Newer Google TV or Chromecast?* Open **Newer Google TV / Chromecast? Use "Wireless debugging" pairing** on the page and follow it.
+
+### Step 4: Clean up (optional)
+
+The cleaner reads every app on the TV and sorts it:
+
+| Group | Meaning |
+|---|---|
+| **Safe to turn off** | Ads, sponsored rows, store demos and tracking. Pre-selected. |
+| **Check these** | Not sure what they do. If in doubt, leave them on. |
+| **Features** | Things you might use, such as casting or voice search. |
+| **Your apps** | Apps you installed. |
+| **The TV needs these** | Locked. The TV needs them to start or work. |
+
+Tick what you want off and press **Turn off selected**. The cleaner asks first and saves a backup before changing anything.
+
+![Step 2 of the cleaner: every app on the TV, sorted](docs/screenshots/cleaner-2-clean-up.jpg)
+
+### Step 5: Install My-Brand-TV and speed up the TV
+
+Open **3 Speed & home**.
+
+- **Snappier menus:** *Fast* makes the TV's animations twice as fast; *Off* turns them off.
+- **Sleep when idle:** turns the TV off after 5 minutes, 15 minutes or 1 hour of no use.
+- **My-Brand-TV language:** English, Hebrew or Arabic. The app opens in this language when you install it.
+- **Home button:** *Only My-Brand-TV* makes My-Brand-TV the TV's only home screen, so the Home button and power-on open it. Only offered on classic Android TV, never on Google TV. Install My-Brand-TV first.
+
+Press **Install on the TV** on the right, then **Apply** on the left.
+
+![Step 3 of the cleaner: speed and home screen](docs/screenshots/cleaner-3-speed-and-home.jpg)
+
+### Step 6: Turn debugging off
+
+When you're done, go back to **Developer options** on the TV and turn **USB debugging** and **Network debugging** off. Left on, other devices on your network can ask to control the TV. Turn it back on only to undo something or to update My-Brand-TV.
+
+### Undo anything
+
+Every change saved a backup first. Open **4 Undo**, pick a backup and press **Restore** to turn those apps back on and put the settings back. The TV must be connected (turn debugging on again).
+
+![Step 4 of the cleaner: backups you can restore](docs/screenshots/cleaner-4-undo.jpg)
+
+### Update My-Brand-TV
+
+Download the new APK from the [releases page](https://github.com/sentinal2/my-brand-tv/releases), put it in `android/build/MyBrandTV.apk` as before, connect, and press **Install on the TV** again. Your settings stay.
+
+## Other ways to use it
+
+You can also run the home screen from your computer, without installing anything on the TV:
 
 ```powershell
 py server.py
 ```
 
-On a Mac or Linux, run `python3 server.py`. You can also double-click `run-windows.bat` or `run-mac.command`.
+On a Mac or Linux, run `python3 server.py`.
 
 | Open | For |
 |---|---|
 | `http://localhost:4940` | The TV screen. Press F11 for full screen. |
 | `http://<this-computer's-IP>:4940` | The same screen in a smart TV's browser app |
 | Settings → **Connect your phone** | The phone remote (scan the QR code) |
-| `http://localhost:4940/cleaner/` | **TV Cleaner**. It only opens on this computer. |
+| `http://localhost:4940/cleaner/` | **The cleaner**. It only opens on this computer. |
 
 Use the arrow keys, Enter and Esc, exactly like a remote. Press `S` on the home screen to start the screensaver.
 
-## Putting it on your TV
-
 1. **Any TV, with an HDMI cable.** Plug the computer into the TV, open `http://localhost:4940` and press F11.
 2. **A smart TV with a browser.** Open the TV's browser and go to `http://<computer-IP>:4940`. The computer must stay on, on the same Wi-Fi.
-3. **Android TV or Google TV, as a real app.** Build the APK and install it from TV Cleaner (step 3, *Speed & home*):
+3. **Android TV or Google TV, as a real app.** Use the APK from the release (see the steps above), or build it yourself:
 
    ```powershell
    py android/build_apk.py
@@ -64,17 +169,37 @@ Use the arrow keys, Enter and Esc, exactly like a remote. Press `S` on the home 
 
    This needs a JDK 17+ and the Android SDK (platform + build-tools). The APK lands in `android/build/MyBrandTV.apk`. Inside the app, the home screen shows the apps really installed on the TV, and your settings are stored on the TV itself.
 
-## TV Cleaner, safely
+## Screenshots
 
-1. On the TV, go to *Settings → System → About* and press **Build** 7 times. Then turn on **USB debugging** in *Developer options*.
-2. Open `http://localhost:4940/cleaner/`, type the TV's IP and press **Connect**. Press **Allow** on the TV.
-3. Review the list. Only `safe` apps are pre-selected. `never` apps are locked.
-4. Press **Turn off selected**. A backup is written before anything changes.
-   The buttons at the top of the page switch it to English, Hebrew or Arabic. In **Speed & home**, **My-Brand-TV language** (under *Sleep when idle*) sets the language the TV app opens in when you install or apply.
-   In **Speed & home**, the **Home button → Only My-Brand-TV** setting turns off Android TV's own home screen, so the Home button and power-on open My-Brand-TV. It's only offered for the classic Android TV home screen, never Google TV's. If the TV doesn't switch, the old home screen is put back at once.
-5. When you're done, turn USB/Network debugging **off** again on the TV.
+### On the TV
 
-The safety rules are enforced by the server, not only by the page:
+| | |
+|---|---|
+| ![Pick a design](docs/screenshots/tv-designs.jpg) | ![Choose your apps](docs/screenshots/tv-choose-apps.jpg) |
+| **Designs.** Eight starting points. You can change any part of each one. | **Choose your apps.** Every app on the TV. Pick the ones for the home screen. |
+| ![Weather](docs/screenshots/tv-weather.jpg) | ![Weather in Arabic](docs/screenshots/tv-weather-arabic.jpg) |
+| **Weather.** The next 12 hours and the next 6 days, free from Open-Meteo. | **The same screen in Arabic**, right to left. |
+| ![Settings](docs/screenshots/tv-settings.jpg) | ![Settings in Hebrew](docs/screenshots/tv-settings-hebrew.jpg) |
+| **Settings.** Language, weather city, clock, screensaver, burn-in protection, dim at night and effects. | **Settings in Hebrew.** |
+| ![Switch to HDMI](docs/screenshots/tv-hdmi.jpg) | ![Screensaver](docs/screenshots/tv-screensaver.jpg) |
+| **HDMI inputs.** One press from the home screen, OK switches. | **Screensaver.** A clock with the weather that drifts so nothing burns in. |
+
+### On your phone
+
+| | | |
+|---|---|---|
+| ![Phone remote](docs/screenshots/phone-remote.jpg) | ![Change the look from the phone](docs/screenshots/phone-look.jpg) | ![Wallpaper Studio on the phone](docs/screenshots/phone-studio.jpg) |
+| **Remote.** A d-pad, shortcuts and your apps. | **Look.** Designs, backgrounds and your own photos. | **Studio.** Make a wallpaper and send it to the TV. |
+
+### The cleaner in Hebrew and Arabic
+
+| | |
+|---|---|
+| ![The cleaner in Hebrew](docs/screenshots/cleaner-hebrew.jpg) | ![The cleaner in Arabic](docs/screenshots/cleaner-arabic.jpg) |
+
+## The cleaner's safety rules
+
+These are enforced by the server, not only by the page:
 
 - Apps are turned off (`pm disable-user --user 0`) and are never uninstalled.
 - A backup of the old state is saved to `backups/` **before** each change. The Undo tab restores it.
@@ -85,6 +210,7 @@ The safety rules are enforced by the server, not only by the page:
   - apps that saved a Wi-Fi network (turning them off erases it)
   - Google TV's own home screen
 - Every verdict is checked again on the TV right before the change. If the app list can't be read completely, nothing changes.
+- *Only My-Brand-TV* is only offered for the classic Android TV home screen. If the TV doesn't switch, the old home screen is put back at once.
 - The cleaner endpoints only answer requests from this computer, and only from its own page.
 
 > [!WARNING]
@@ -103,9 +229,10 @@ server.py            stdlib HTTP server: prefs, live updates for the TV + phone,
 cleaner.py           ADB logic: scan, verdicts, disable with backup, restore, tweaks, launcher install
 tv/                  the TV screen (index.html, app.js, app.css, studio.js, weather.js, designs.js, i18n.js, strings.js)
 remote/              the phone remote
-cleaner/             the TV Cleaner page (PC only)
+cleaner/             the cleaner page (PC only)
 android/             the Android TV launcher (WebView + bridge) and build_apk.py (no Gradle)
 tests/               cleaner tests against a fake TV, photo upload tests
+docs/screenshots/    the pictures in this README
 ```
 
 ## Development
