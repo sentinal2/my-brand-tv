@@ -49,7 +49,7 @@ The paid Higgsfield AI Studio is gone. In its place is **Wallpaper Studio**, a f
 - **Burn-in protection.** The home screen shifts a few pixels every 90 seconds.
 - **Dim at night.** The screen darkens after sunset at your city.
 - **Effects.** *Automatic* draws solid tints instead of live glass blur in the Android TV app, so every menu answers a key press in one frame (on a Mi TV: 20 to 50 ms instead of 100 to 350 ms). A computer browser keeps the glass. Pick *Glass blur* or *Fast* in Settings to choose yourself.
-- **Languages.** English, Hebrew (עברית) and Arabic (العربية), in Settings → Language. Hebrew and Arabic turn the whole screen right to left: the clock, tiles, menus and arrow keys are mirrored. The phone remote is still in English.
+- **Languages.** English, Hebrew (עברית) and Arabic (العربية), in Settings → Language. Hebrew and Arabic turn the whole screen right to left: the clock, tiles, menus and arrow keys are mirrored. The phone remote follows the language picked on the TV, and switches by itself when you change it there.
 - **Phone remote.** Scan a QR code on the TV. Your phone gets a d-pad, shortcuts and app launching, can switch designs and backgrounds, and has a full wallpaper studio that sends straight to the TV.
 - **Your photos.** On the phone, open *Look* and tap **Add photos**. The phone shrinks each picture to TV size before sending it, which also removes location and camera data. You can keep up to 40 photos, and the screensaver slideshow uses them too. This works both with your computer and with the Android TV app.
 - **The cleaner** (on your computer, in English, Hebrew or Arabic). It connects to an Android TV or Google TV over Wi-Fi and sorts every app into five groups: `safe`, `review`, `keep`, `yours` and `never`. It turns off the ones you pick, speeds up animations, sets the sleep timer, installs the My-Brand-TV app, and undoes any change with one click.
@@ -191,6 +191,13 @@ Use the arrow keys, Enter and Esc, exactly like a remote. Press `S` on the home 
 | ![Phone remote](docs/screenshots/phone-remote.jpg) | ![Change the look from the phone](docs/screenshots/phone-look.jpg) | ![Wallpaper Studio on the phone](docs/screenshots/phone-studio.jpg) |
 | **Remote.** A d-pad, shortcuts and your apps. | **Look.** Designs, backgrounds and your own photos. | **Studio.** Make a wallpaper and send it to the TV. |
 
+The phone remote speaks the language picked on the TV:
+
+| | | | |
+|---|---|---|---|
+| ![Phone remote in Hebrew](docs/screenshots/phone-remote-hebrew.jpg) | ![Look in Hebrew](docs/screenshots/phone-look-hebrew.jpg) | ![Phone remote in Arabic](docs/screenshots/phone-remote-arabic.jpg) | ![Studio in Arabic](docs/screenshots/phone-studio-arabic.jpg) |
+| **Remote**, Hebrew | **Look**, Hebrew | **Remote**, Arabic | **Studio**, Arabic |
+
 ### The cleaner in Hebrew and Arabic
 
 | | |
@@ -228,7 +235,7 @@ These are enforced by the server, not only by the page:
 server.py            stdlib HTTP server: prefs, live updates for the TV + phone, cleaner API
 cleaner.py           ADB logic: scan, verdicts, disable with backup, restore, tweaks, launcher install
 tv/                  the TV screen (index.html, app.js, app.css, studio.js, weather.js, designs.js, i18n.js, strings.js)
-remote/              the phone remote
+remote/              the phone remote (index.html, strings.js)
 cleaner/             the cleaner page (PC only)
 android/             the Android TV launcher (WebView + bridge) and build_apk.py (no Gradle)
 tests/               cleaner tests against a fake TV, photo upload tests

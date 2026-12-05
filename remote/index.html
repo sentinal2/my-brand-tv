@@ -100,6 +100,12 @@
   nav button { border: 0; background: transparent; border-radius: 20px; padding: 9px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-2); }
   nav button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   nav button.on { background: rgba(255,255,255,.92); color: #111; }
+  /* Hebrew and Arabic: right to left. The d-pad is positioned with left/right, so its arrows keep their real directions. */
+  [dir=rtl] .jcard, [dir=rtl] .pcard, [dir=rtl] .bgcard span { text-align: right; }
+  [dir=rtl] .pcard .th .tag { left: auto; right: 8px; }
+  [dir=rtl] .bgcard .del { right: auto; left: 6px; }
+  [dir=rtl] header .round[data-cmd=back] svg, [dir=rtl] .key[data-cmd=back] svg { transform: scaleX(-1); }
+  [dir=rtl] h2, [dir=rtl] .section, [dir=rtl] .title b { letter-spacing: 0; }
 </style>
 </head>
 <body>
@@ -178,6 +184,9 @@
   <button data-pane="look"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg>Look</button>
   <button data-pane="studio"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg>Studio</button>
 </nav>
+<script src="../tv/i18n.js"></script>
+<script src="../tv/strings.js"></script>
+<script src="strings.js"></script>
 <script src="../tv/designs.js"></script>
 <script src="../tv/studio.js"></script>
 <script>
@@ -189,6 +198,7 @@
   var NAMES = { netflix: "Netflix", youtube: "YouTube", primevideo: "Prime Video", disneyplus: "Disney+", appletv: "Apple TV", hbomax: "HBO Max",
     hulu: "Hulu", spotify: "Spotify", paramountplus: "Paramount+", peacock: "Peacock", youtubetv: "YouTube TV", twitch: "Twitch", plex: "Plex",
     jellyfin: "Jellyfin", crunchyroll: "Crunchyroll", tubi: "Tubi", youtubemusic: "YouTube Music", applemusic: "Apple Music", stremio: "Stremio", vimeo: "Vimeo" };
+  var I18N = window.MBTV_I18N, t = I18N.t;
   var S = null, recipe = Studio.surprise();
 
   function api(path, body) {
@@ -199,6 +209,14 @@
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   function buzz() { if (navigator.vibrate) navigator.vibrate(8); }
   function walls() { return BUILTIN.concat(S ? S.prefs.wallpapers : []); }
+  // the same names the TV shows: built-in ones translated, automatic Studio names rebuilt in the TV's language
+  function labelOf(list, v) { var o = list.filter(function (x) { return x[0] === v; })[0]; return o ? o[1] : list[0][1]; }
+  function wallName(w) {
+    if (w.id.indexOf("b-") === 0) return t(w.name);
+    if (!w.r || w.name !== Studio.name(w.r) || I18N.lang() === "en") return w.name;
+    var r = Studio.normalize(w.r);
+    return t(labelOf(Studio.STYLES, r.style)) + " " + t(labelOf(Studio.PALETTES, r.palette));
+  }
   function bgUrl(bg, w, h) {
     if (bg && bg.type === "gen") {
       var wp = walls().filter(function (x) { return x.id === bg.id; })[0];
@@ -233,7 +251,7 @@
       var id = a.id, logo = NAMES[id] ? "../tv/logos/" + id + ".svg" : "";
       return '<button class="pcard" data-id="' + esc(id) + '"><div class="th glass" style="display:flex;align-items:center;justify-content:center">' +
         (logo ? '<img src="' + logo + '" alt="" style="max-width:96px;max-height:40px;filter:brightness(0) invert(1)">' : '<b>' + esc(a.name) + '</b>') +
-        '</div><div class="nm">' + esc(a.name) + '</div></button>';
+        '</div><div class="nm" data-i18n-skip>' + esc(a.name) + '</div></button>';
     }).join("");
     each($("appRail").children, function (b) { b.onclick = function () { send("launch:" + b.getAttribute("data-id")); }; });
   }
@@ -251,10 +269,10 @@
         buzz(); api("/api/prefs", d.p).then(refresh);
       };
     });
-    var bgs = PRESETS.map(function (p) { return { bg: { type: "preset", id: p[0] }, name: p[1] }; });
-    walls().forEach(function (w) { bgs.push({ bg: { type: "gen", id: w.id }, name: w.name }); });
+    var bgs = PRESETS.map(function (p) { return { bg: { type: "preset", id: p[0] }, name: t(p[1]) }; });
+    walls().forEach(function (w) { bgs.push({ bg: { type: "gen", id: w.id }, name: wallName(w) }); });
     $("bgs").innerHTML = bgs.map(function (b, i) {
-      return '<button class="bgcard' + (same(b.bg, S.prefs.bg) ? " on" : "") + '" data-i="' + i + '" style="background-image:url(\'' + bgUrl(b.bg) + '\')"><span>' + esc(b.name) + '</span></button>';
+      return '<button class="bgcard' + (same(b.bg, S.prefs.bg) ? " on" : "") + '" data-i="' + i + '" style="background-image:url(\'' + bgUrl(b.bg) + '\')"><span data-i18n-skip>' + esc(b.name) + '</span></button>';
     }).join("");
     each($("bgs").children, function (el) {
       el.onclick = function () { buzz(); api("/api/prefs", { bg: bgs[Number(el.getAttribute("data-i"))].bg }).then(refresh); };
@@ -270,11 +288,11 @@
       var bg = { type: "photo", id: ph.id }, el = document.createElement("button");
       el.className = "bgcard" + (same(bg, S.prefs.bg) ? " on" : "");
       el.style.backgroundImage = "url('" + bgUrl(bg) + "')";
-      el.innerHTML = '<span>' + esc(ph.name) + '</span><b class="del" aria-label="Delete">×</b>';
+      el.innerHTML = '<span data-i18n-skip>' + esc(ph.name) + '</span><b class="del" aria-label="Delete">×</b>';
       el.onclick = function (e) {
         buzz();
         if (e.target.className === "del") {
-          if (!confirm("Delete “" + ph.name + "” from the TV?")) return;
+          if (!confirm(t("Delete “{name}” from the TV?", { name: ph.name }))) return;
           return api("/api/photo", { action: "delete", id: ph.id }).then(refresh);
         }
         api("/api/prefs", { bg: bg }).then(refresh);
@@ -312,11 +330,11 @@
     if (!files.length) return;
     function next(i) {
       if (i >= files.length) {
-        msg.textContent = done ? (done === 1 ? "Your photo is on the TV." : done + " photos added. The first one is on the TV.") : "";
-        if (failed) msg.textContent += (done ? " " : "") + failed + " couldn't be added.";
+        msg.textContent = done ? (done === 1 ? t("Your photo is on the TV.") : t("{n} photos added. The first one is on the TV.", { n: done })) : "";
+        if (failed) msg.textContent += (done ? " " : "") + t("{n} couldn't be added.", { n: failed });
         return refresh();
       }
-      msg.textContent = "Sending " + (i + 1) + " of " + files.length + "…";
+      msg.textContent = t("Sending {i} of {n}…", { i: i + 1, n: files.length });
       var name = files[i].name.replace(/\.[^.]+$/, "").slice(0, 60);
       return prepare(files[i]).then(function (d) {
         return api("/api/photo", { action: "add", name: name, full: d.full, thumb: d.thumb, use: done === 0 });
@@ -355,10 +373,18 @@
   };
 
   // ---- state
+  // the remote speaks the language picked on the TV, and follows it when it changes there
+  function setLang(l) {
+    l = I18N.valid(l) ? l : "en";
+    if (l === I18N.lang() && document.documentElement.getAttribute("dir")) return;
+    I18N.setLang(l, document.body);
+    document.title = t("My-Brand-TV Remote");
+  }
   function offline() { $("conn").classList.add("off"); $("connText").textContent = "Can't reach the TV"; }
   function refresh() {
     return api("/api/state").then(function (st) {
       S = st;
+      setLang(S.prefs.lang);
       $("conn").classList.remove("off"); $("connText").textContent = "Connected to your TV";
       $("wall").style.backgroundImage = "url('" + bgUrl(S.prefs.bg, 480, 270) + "')";
       renderApps(); renderLook();
@@ -371,6 +397,7 @@
       return changed ? refresh() : null;
     }).catch(function () { offline(); return new Promise(function (r) { setTimeout(r, 3000); }); }).then(listen);
   }
+  I18N.observe(document.body);
   renderStudio();
   refresh().then(listen);
 })();
