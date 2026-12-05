@@ -266,9 +266,15 @@ def _lines(serial, command, allow_empty=False):
 def wifi_owners(serial):
     """Android forgets the Wi-Fi networks an app saved when that app is turned off. Unknown means unknown."""
     rc, out = shell(serial, "dumpsys wifi", 60)
-    if rc != 0 or "Wi-Fi is" not in out or "DUMP TIMEOUT" in out:
+    # Recognise the report by its content: the heading changed across Android versions ("Wi-Fi is", "Wifi is").
+    if rc != 0 or "DUMP TIMEOUT" in out or not re.search(r"Wi-?Fi is|WifiConfigManager|cname=", out, re.I):
         return None
+    # cname is the app that created each saved network ("android.uid.system:1000" means Android itself)
     return set(re.findall(r"cname=([A-Za-z0-9_.]+)", out))
+
+
+STOCK_LAUNCHERS = ("com.google.android.tvlauncher", "com.google.android.leanbacklauncher",
+                   "com.google.android.apps.tv.launcherx")
 
 
 def classify(pkg, enabled, system, persistent, user_app, wifi, ime, home, google_tv):
@@ -280,8 +286,14 @@ def classify(pkg, enabled, system, persistent, user_app, wifi, ime, home, google
         return "never", "Your keyboard."
     if wifi is not None and pkg in wifi:
         return "never", "It saved a Wi-Fi network. Turning it off would erase that network."
-    if home and pkg == home.split("/")[0] and google_tv:
-        return "never", "Google TV's own home screen. Turning it off can make the TV restart in a loop."
+    home_pkg = home.split("/")[0] if home else None
+    if pkg == home_pkg:
+        if google_tv:
+            return "never", "Google TV's own home screen. Turning it off can make the TV restart in a loop."
+        return "never", "The home screen the TV uses right now. Without it, Home leads nowhere."
+    if pkg in STOCK_LAUNCHERS and home_pkg != LAUNCHER:
+        # home unknown or a chooser: keep every stock home screen until My-Brand-TV is confirmed as home
+        return "never", "The TV's own home screen. You can turn it off only after My-Brand-TV is your home screen."
     if pkg == LAUNCHER:
         return "keep", KEEP[LAUNCHER]
     if user_app:

@@ -103,6 +103,30 @@ class CleanerTest(unittest.TestCase):
         self.assertEqual(v["com.netflix.ninja"], "yours")
         self.assertEqual(v["com.vendor.mystery"], "review")
 
+    def test_home_screen_is_locked_on_android_tv(self):
+        # Mi Box style: classic Android TV home, no Google TV
+        verdict = lambda pkg, home: cleaner.classify(pkg, True, True, False, False, set(), set(), home, False)[0]
+        tvl = "com.google.android.tvlauncher"
+        self.assertEqual(verdict(tvl, tvl + "/.MainActivity"), "never")              # the home in use
+        self.assertEqual(verdict(tvl, None), "never")                                 # home unknown: fail closed
+        self.assertEqual(verdict(tvl, "android/com.android.internal.app.ResolverActivity"), "never")
+        self.assertEqual(verdict(tvl, cleaner.LAUNCHER_ACTIVITY), "keep")             # My-Brand-TV is home: optional
+        self.assertEqual(verdict("com.vendor.otherhome", "com.vendor.otherhome/.Home"), "never")
+
+    def test_wifi_owners_across_android_versions(self):
+        real = cleaner.shell
+        try:
+            for out, want in (("Wi-Fi is enabled\n cname=com.vendor.setup", {"com.vendor.setup"}),
+                              ("Verbose logging is off\nWifiConfigManager - Log Begin ----\n cuid=1000 cname=android.uid.system:1000 luid=1000",
+                               {"android.uid.system"}),
+                              ("Can't find service: wifi", None)):
+                cleaner.shell = lambda serial, cmd, t=0, out=out: (0, out)
+                self.assertEqual(cleaner.wifi_owners("tv:5555"), want)
+            cleaner.shell = lambda serial, cmd, t=0: (0, "Wi-Fi is enabled\n*** SERVICE 'wifi' DUMP TIMEOUT")
+            self.assertIsNone(cleaner.wifi_owners("tv:5555"))                       # cut short: unknown
+        finally:
+            cleaner.shell = real
+
     def test_disable_refuses_never_and_backs_up_first(self):
         r = cleaner.start_disable("tv:5555", ["com.google.android.tvrecommendations", "com.google.android.gms", "com.vendor.wifisaver"])
         j = self.wait(r["job"])
