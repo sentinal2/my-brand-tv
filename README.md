@@ -24,6 +24,7 @@ The paid Higgsfield AI Studio is gone. In its place is **Wallpaper Studio**, a f
 - **Burn-in protection.** The home screen shifts a few pixels every 90 seconds.
 - **Dim at night.** The screen darkens after sunset at your city.
 - **Effects.** *Automatic* draws solid tints instead of live glass blur in the Android TV app, so every menu answers a key press in one frame (on a Mi TV: 20 to 50 ms instead of 100 to 350 ms). A computer browser keeps the glass. Pick *Glass blur* or *Fast* in Settings to choose yourself.
+- **Languages.** English, Hebrew (עברית) and Arabic (العربية), in Settings → Language. Hebrew and Arabic turn the whole screen right to left: the clock, tiles, menus and arrow keys are mirrored. The phone remote is still in English.
 - **Phone remote.** Scan a QR code on the TV. Your phone gets a d-pad, shortcuts and app launching, can switch designs and backgrounds, and has a full wallpaper studio that sends straight to the TV.
 - **Your photos.** On the phone, open *Look* and tap **Add photos**. The phone shrinks each picture to TV size before sending it, which also removes location and camera data. You can keep up to 40 photos, and the screensaver slideshow uses them too. This works both with your computer and with the Android TV app.
 - **TV Cleaner** (on your computer). It connects to an Android TV or Google TV over Wi-Fi and sorts every app into five groups: `safe`, `review`, `keep`, `yours` and `never`. It turns off the ones you pick, speeds up animations, sets the sleep timer, installs the My-Brand-TV launcher, and undoes any change with one click.
@@ -69,6 +70,7 @@ Use the arrow keys, Enter and Esc, exactly like a remote. Press `S` on the home 
 2. Open `http://localhost:4940/cleaner/`, type the TV's IP and press **Connect**. Press **Allow** on the TV.
 3. Review the list. Only `safe` apps are pre-selected. `never` apps are locked.
 4. Press **Turn off selected**. A backup is written before anything changes.
+   The buttons at the top of the page switch it to English, Hebrew or Arabic. In **Speed & home**, **My-Brand-TV language** (under *Sleep when idle*) sets the language the TV app opens in when you install or apply.
    In **Speed & home**, the **Home button → Only My-Brand-TV** setting turns off Android TV's own home screen, so the Home button and power-on open My-Brand-TV. It's only offered for the classic Android TV home screen, never Google TV's. If the TV doesn't switch, the old home screen is put back at once.
 5. When you're done, turn USB/Network debugging **off** again on the TV.
 
@@ -99,7 +101,7 @@ The safety rules are enforced by the server, not only by the page:
 ```
 server.py            stdlib HTTP server: prefs, live updates for the TV + phone, cleaner API
 cleaner.py           ADB logic: scan, verdicts, disable with backup, restore, tweaks, launcher install
-tv/                  the TV screen (index.html, app.js, app.css, studio.js, weather.js, designs.js)
+tv/                  the TV screen (index.html, app.js, app.css, studio.js, weather.js, designs.js, i18n.js, strings.js)
 remote/              the phone remote
 cleaner/             the TV Cleaner page (PC only)
 android/             the Android TV launcher (WebView + bridge) and build_apk.py (no Gradle)

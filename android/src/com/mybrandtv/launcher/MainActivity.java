@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        readLang(getIntent());
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
@@ -153,6 +154,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        readLang(intent);
         if (intent != null && intent.hasCategory(Intent.CATEGORY_HOME)) send("home");
     }
 
@@ -172,7 +174,19 @@ public class MainActivity extends Activity {
 
     // ------------------------------------------------------------------ bridge
 
+    // The installer opens the app with a language (am start ... --es lang he). The page picks it up once
+    // through takeLang() and keeps it as its own setting.
+    private volatile String pendingLang = null;
+
+    private void readLang(Intent intent) {
+        String l = intent == null ? null : intent.getStringExtra("lang");
+        if ("en".equals(l) || "he".equals(l) || "ar".equals(l)) pendingLang = l;
+    }
+
     private class Bridge {
+        @JavascriptInterface
+        public String takeLang() { String l = pendingLang; pendingLang = null; return l == null ? "" : l; }
+
         /** The TV's HDMI and other external inputs as JSON: [{id, label, hdmi}]. Empty when the TV doesn't list them. */
         @JavascriptInterface
         public String inputs() {

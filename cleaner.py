@@ -542,8 +542,31 @@ def tweak(serial, anim=None, sleep_min=None):
         LOCK.release()
 
 
-def install_launcher(serial):
+TV_LANGS = ("en", "he", "ar")
+
+
+def _open_in_language(serial, lang):
+    """Opens My-Brand-TV with the language the installer picked; the app keeps it as its own setting."""
+    rc, out = shell(serial, "am start -n %s --es lang %s" % (LAUNCHER_ACTIVITY, lang), 15)
+    return rc == 0 and "Error" not in out
+
+
+def set_tv_language(serial, lang):
     check_serial(serial)
+    if lang not in TV_LANGS:
+        return {"ok": False, "error": "Pick English, Hebrew or Arabic."}
+    _, enabled = shell(serial, "pm list packages -e " + LAUNCHER, 15)
+    if ("package:" + LAUNCHER) not in enabled.split():
+        return {"ok": False, "error": "Install My-Brand-TV on the TV first (the button above)."}
+    if not _open_in_language(serial, lang):
+        return {"ok": False, "error": "The TV didn't open My-Brand-TV. Try again."}
+    return {"ok": True, "lang": lang}
+
+
+def install_launcher(serial, lang=None):
+    check_serial(serial)
+    if lang is not None and lang not in TV_LANGS:
+        return {"ok": False, "error": "Pick English, Hebrew or Arabic."}
     if not os.path.isfile(APK):
         return {"ok": False, "error": "Build the Android app first: python android/build_apk.py"}
     if not LOCK.acquire(blocking=False):
@@ -558,7 +581,8 @@ def install_launcher(serial):
         made_home = bool(home and home.startswith(LAUNCHER))
         msg = "Installed and set as the home screen." if made_home else \
             "Installed. Press Home on the remote and choose My-Brand-TV, then 'Always'. (Some TVs only allow their own home screen; it still opens from the apps list.)"
-        return {"ok": True, "message": msg, "home": home, "backup": os.path.basename(path)[:-5]}
+        lang_ok = _open_in_language(serial, lang) if lang else None
+        return {"ok": True, "message": msg, "home": home, "backup": os.path.basename(path)[:-5], "lang": lang, "lang_ok": lang_ok}
     finally:
         LOCK.release()
 

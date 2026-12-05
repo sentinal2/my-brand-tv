@@ -11,6 +11,8 @@
   var stage = $("stage");
   var BRIDGE = window.MBTV || null;           // Android TV app bridge, if any
   var ANDROID = !!BRIDGE;
+  var I18N = window.MBTV_I18N, t = I18N.t;     // languages: tv/i18n.js + tv/strings.js
+  function rtl() { return I18N.rtl(); }
   // buttons that only mean something inside the Android TV app (they open the TV's own screens)
   if (!ANDROID) Array.prototype.forEach.call(document.querySelectorAll(".androidOnly"), function (el) { el.parentNode.removeChild(el); });
   // HDMI and other inputs: one press on the home screen lists them by name, OK switches straight to it
@@ -25,7 +27,7 @@
     var html = list.map(function (inp, i) {
       bind("in-" + i, function () {
         if (BRIDGE.openInput(inp.id)) return;
-        toast("This TV couldn't switch to " + inp.label + ". Opening its own input list.");
+        toast(t("This TV couldn't switch to {name}. Opening its own input list.", { name: inp.label }));
         BRIDGE.openInputs();
       });
       return '<button class="lrow action focusable" data-key="in-' + i + '">' + HDMI_ICON + esc(inp.label) + '</button>';
@@ -104,6 +106,7 @@
     ["clock", "Clock", [["show", "Show"], ["hide", "Hide"]]]
   ];
   var SETTINGS = [
+    ["lang", "Language", I18N.LANGS],           // each language by its own name, never translated
     ["units", "Temperature", [["c", "Celsius (°C)"], ["f", "Fahrenheit (°F)"]]],
     ["hours", "Clock", [["auto", "Automatic"], ["12", "12-hour"], ["24", "24-hour"]]],
     ["weather", "Weather on home", [["show", "Show"], ["hide", "Hide"]]],
@@ -116,7 +119,7 @@
   var DEFAULTS = {
     bg: { type: "preset", id: "misty-coast" }, layout: "grid", tiles: "glass", labels: "both", logo: "white", font: "modern", clock: "show",
     apps: ["netflix", "youtube", "primevideo", "disneyplus", "appletv", "hbomax", "hulu", "spotify", "plex"],
-    wallpapers: [], photos: [], city: null, units: "c", hours: "auto", weather: "show", saver: "clock", saverMin: 5, burnin: "on", dim: "auto", effects: "auto"
+    wallpapers: [], photos: [], city: null, units: "c", hours: "auto", weather: "show", saver: "clock", saverMin: 5, burnin: "on", dim: "auto", effects: "auto", lang: "en"
   };
   var MAX_WALLPAPERS = 80, MAX_PHOTOS = 40, ID_RE = /^[A-Za-z0-9_.:-]{1,120}$/;
 
@@ -209,13 +212,16 @@
   setTimeout(fit, 300); setTimeout(fit, 1500);
   fit();
 
+  // the time without AM/PM (or its Hebrew and Arabic words): the big clock shows only the numbers
   function timeText(d) {
     var o = { hour: "numeric", minute: "2-digit" };
     if (P && P.hours !== "auto") o.hour12 = P.hours === "12";
-    return d.toLocaleTimeString([], o).replace(/\s?[AP]M$/i, "");
+    var f = new Intl.DateTimeFormat(I18N.locale(), o);
+    if (!f.formatToParts) return d.toLocaleTimeString(I18N.locale(), o).replace(/\s?[AP]M$/i, "");
+    return f.formatToParts(d).filter(function (x) { return x.type !== "dayPeriod"; }).map(function (x) { return x.value; }).join("").trim();
   }
   function tick() {
-    var d = new Date(), t = timeText(d), ds = d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+    var d = new Date(), t = timeText(d), ds = d.toLocaleDateString(I18N.locale(), { weekday: "long", month: "long", day: "numeric" });
     $("time").textContent = t; $("saverClock").textContent = t;
     $("date").textContent = ds; $("saverDate").textContent = ds;
     var idleMs = (P ? P.saverMin : 5) * 60000;
@@ -254,6 +260,12 @@
     if (P.effects === "fast" || (P.effects !== "glass" && ANDROID)) keep.push("fx-fast");
     keep.push("font-" + P.font, "tiles-" + P.tiles, "labels-" + P.labels, "logo-" + P.logo, "layout-" + P.layout, "clock-" + P.clock);
     stage.className = keep.join(" ");
+    if (I18N.valid(P.lang) && P.lang !== I18N.lang()) {
+      I18N.setLang(P.lang, stage);
+      tick();
+      if (current() !== "home") renderScreen(current());
+      if (lookOpen) renderLook();
+    }
     setBackground();
     renderWeatherChip();
     applyDim();
@@ -276,10 +288,20 @@
     return (P && P.photos || []).some(function (p) { return p.id === bg.id; });
   }
   function bgThumb(bg) { return bg.type === "gen" ? bgSrc(bg, 320, 180) : window.MBTV_photoPath(photoKnown(bg) ? bg : null, true); }
+  function studioName(r) {
+    if (I18N.lang() === "en") return Studio.name(r);
+    r = Studio.normalize(r);
+    return t(labelOf(Studio.STYLES, r.style)) + " " + t(labelOf(Studio.PALETTES, r.palette));
+  }
+  function wallName(w) {
+    if (!w) return "";
+    if (w.id.indexOf("b-") === 0) return t(w.name);
+    return w.r && w.name === Studio.name(w.r) ? studioName(w.r) : w.name;
+  }
   function bgOptions() {
     var list = (P.photos || []).map(function (p) { return { key: "photo:" + p.id, name: p.name, bg: { type: "photo", id: p.id } }; });
-    PRESETS.forEach(function (p) { list.push({ key: "preset:" + p[0], name: p[1], bg: { type: "preset", id: p[0] } }); });
-    BUILTIN.concat(P.wallpapers).forEach(function (w) { list.push({ key: "gen:" + w.id, name: w.name, bg: { type: "gen", id: w.id } }); });
+    PRESETS.forEach(function (p) { list.push({ key: "preset:" + p[0], name: t(p[1]), bg: { type: "preset", id: p[0] } }); });
+    BUILTIN.concat(P.wallpapers).forEach(function (w) { list.push({ key: "gen:" + w.id, name: wallName(w), bg: { type: "gen", id: w.id } }); });
     return list;
   }
   function bgKey(bg) { return bg ? bg.type + ":" + bg.id : ""; }
@@ -361,9 +383,9 @@
     var view = rail.parentNode.clientWidth - (P && P.layout === "dock" && rail.classList.contains("grid") ? 80 : 0);
     var x = Number(rail.getAttribute("data-x") || 0);
     var left = el.offsetLeft + x, right = left + el.offsetWidth;
-    if (right > view - 20) x = view - 20 - el.offsetLeft - el.offsetWidth;
-    if (left < 20) x = 20 - el.offsetLeft;
-    x = Math.min(0, x);
+    if (right > view - 20) x -= right - (view - 20);
+    if (left < 20) x += 20 - left;
+    x = rtl() ? Math.max(0, x) : Math.min(0, x);       // a right-to-left rail starts at the right edge
     rail.setAttribute("data-x", x);
     rail.style.transform = "translateX(" + x + "px)";
   }
@@ -372,11 +394,12 @@
     var list = focusables();
     if (!list.length) return;
     if (!focusEl || list.indexOf(focusEl) < 0) return setFocus(list[0]);
+    var fwd = (dir === "right") !== rtl();          // toward the next item in reading order
     if ((dir === "left" || dir === "right") && focusEl.hasAttribute("data-cycle")) {
-      return cycle(focusEl.getAttribute("data-cycle"), dir === "right" ? 1 : -1);
+      return cycle(focusEl.getAttribute("data-cycle"), fwd ? 1 : -1);
     }
     if (focusEl.closest("#nav") && (dir === "left" || dir === "right")) {
-      var nb = dir === "right" ? focusEl.nextElementSibling : focusEl.previousElementSibling;
+      var nb = fwd ? focusEl.nextElementSibling : focusEl.previousElementSibling;
       if (nb) setFocus(nb);
       return;
     }
@@ -389,7 +412,7 @@
     }
     if (rail && (dir === "left" || dir === "right")) {
       var sibs = Array.prototype.filter.call(rail.children, function (c) { return c.classList.contains("focusable"); });
-      var i = sibs.indexOf(focusEl) + (dir === "right" ? 1 : -1);
+      var i = sibs.indexOf(focusEl) + (fwd ? 1 : -1);
       if (sibs[i]) setFocus(sibs[i]);
       return;
     }
@@ -522,7 +545,7 @@
     if (app.internal) return open("studio");
     if (ANDROID) {
       var ok = app.pkg && BRIDGE.launch(app.pkg);
-      if (!ok) toast(app.name + " isn't installed on this TV. Get it from the Play Store.");
+      if (!ok) toast(t("{name} isn't installed on this TV. Get it from the Play Store.", { name: app.name }));
       return;
     }
     if (app.url) window.open(app.url, "_blank");
@@ -591,7 +614,7 @@
     var opts = bgOptions(), cur = bgKey(P.bg), bi = 0;
     opts.forEach(function (o, i) { if (o.key === cur) bi = i; });
     var bgo = opts[bi] || opts[0], d = currentDesign();
-    var html = cycleRow("look-design", "Design", d ? esc(d.name) : "Custom", function (step) {
+    var html = cycleRow("look-design", "Design", d ? esc(t(d.name)) : "Custom", function (step) {
       var c = currentDesign(), at = c ? DESIGNS.indexOf(c) : -1;
       savePrefs(clone(DESIGNS[(at + step + DESIGNS.length) % DESIGNS.length].p));
     });
@@ -623,7 +646,7 @@
   function renderDesigns() {
     var cur = currentDesign();
     $("designGrid").innerHTML = DESIGNS.map(function (d) {
-      bind("design-" + d.id, function () { savePrefs(clone(d.p)); goHome(); toast(d.name + " is on"); });
+      bind("design-" + d.id, function () { savePrefs(clone(d.p)); goHome(); toast(t("{name} is on", { name: t(d.name) })); });
       return '<div class="dcard focusable" data-key="design-' + d.id + '"><div class="dthumb" style="background-image:url(\'designs/' +
         d.id + '.jpg\'),url(\'' + bgThumb(d.p.bg) + '\')">' + (cur && cur.id === d.id ? '<div class="badge">On now</div>' : '') + '</div><div class="dname">' + d.name +
         '</div><div class="ddesc">' + d.desc + '</div></div>';
@@ -667,7 +690,7 @@
   var paintTimer = null;
   function paintEasel() {
     clearTimeout(paintTimer);
-    $("studioName").textContent = editingId ? (wallpaperById(editingId) || {}).name || Studio.name(recipe) : Studio.name(recipe);
+    $("studioName").textContent = editingId && wallpaperById(editingId) ? wallName(wallpaperById(editingId)) : studioName(recipe);
     paintTimer = setTimeout(function () { Studio.render($("studioCanvas"), recipe, 960, 540); }, 16);
   }
   function setRecipe(changes, keepEditing) {
@@ -706,7 +729,7 @@
     var on = P.bg.type === "gen" && P.bg.id === w.id;
     bind(key, function () { viewWallpaper(w.id); });
     return '<div class="card focusable" data-key="' + key + '"><div class="thumb" style="background-image:url(\'' + Studio.url(w.r, 384, 216) + '\')">' +
-      (on ? '<div class="badge">Your background</div>' : '') + '</div><div class="ctitle">' + esc(w.name) + '</div><div class="csub">' +
+      (on ? '<div class="badge">Your background</div>' : '') + '</div><div class="ctitle">' + esc(wallName(w)) + '</div><div class="csub">' +
       (w.id.indexOf("b-") === 0 ? "Built in" : "Made by you") + '</div></div>';
   }
   function renderWalls() {
@@ -714,7 +737,7 @@
     var built = BUILTIN.map(function (w) { return wallCard(w, "wall-" + w.id); });
     if (P.wallpapers.length > 10) {
       bind("see-all", function () { open("gallery"); });
-      mine.push('<div class="card focusable seeAll" data-key="see-all"><div class="thumb">See all ' + P.wallpapers.length + '</div></div>');
+      mine.push('<div class="card focusable seeAll" data-key="see-all"><div class="thumb">' + esc(t("See all {n}", { n: P.wallpapers.length })) + '</div></div>');
     }
     $("wallsTitle").textContent = P.wallpapers.length ? "Your wallpapers, then built-in ones" : "Built-in wallpapers (yours will show up first)";
     var rail = $("walls");
@@ -739,7 +762,7 @@
     viewing = w;
     open("viewer", function () {
       $("viewerImg").src = Studio.url(w.r, 1920, 1080);
-      $("viewerTitle").textContent = w.name;
+      $("viewerTitle").textContent = wallName(w);
       var on = P.bg.type === "gen" && P.bg.id === w.id;
       $("vUse").textContent = on ? "This is your background" : "Use as background";
       $("vDelete").classList.toggle("hidden", w.id.indexOf("b-") === 0);
@@ -755,6 +778,8 @@
   // ---------------------------------------------------------------- weather
 
   function tempText(v) { return v == null ? "" : Math.round(v) + "°"; }
+  // "Clear" is also a tile style, so the sky's "Clear" has its own key
+  function wxText(s) { var k = s === "Clear" ? "Clear sky" : s, r = t(k); return r === k ? s : r; }
   function loadWeather(force) {
     if (!P || !P.city) { WX = null; renderWeatherChip(); return Promise.resolve(); }
     return Weather.forecast(P.city, P.units, force).then(function (d) {
@@ -771,7 +796,7 @@
     var html = "";
     if (on) {
       var c = WX.current, dsc = Weather.describe(c.weather_code, c.is_day);
-      html = Weather.icon(dsc.icon) + '<b>' + tempText(c.temperature_2m) + '</b><span>' + esc(dsc.text) + (P.city ? " &middot; " + esc(P.city.name) : "") + "</span>";
+      html = Weather.icon(dsc.icon) + '<b>' + tempText(c.temperature_2m) + '</b><span>' + esc(wxText(dsc.text)) + (P.city ? " &middot; " + esc(P.city.name) : "") + "</span>";
     }
     $("wxNow").innerHTML = html;
     $("saverWx").innerHTML = html;
@@ -793,10 +818,11 @@
       return;
     }
     var c = WX.current, dsc = Weather.describe(c.weather_code, c.is_day), dly = WX.daily, hr = WX.hourly;
-    $("wxHeadline").textContent = tempText(c.temperature_2m) + " and " + dsc.text.toLowerCase();
-    var now = '<div class="wxHero">' + Weather.icon(dsc.icon) + '<div><div class="wxBig">' + tempText(c.temperature_2m) + '</div><div class="wxSub">Feels like ' +
-      tempText(c.apparent_temperature) + ' &middot; Humidity ' + Math.round(c.relative_humidity_2m) + '% &middot; Wind ' + Math.round(c.wind_speed_10m) +
-      (P.units === "f" ? " mph" : " km/h") + '</div><div class="wxSub">Sunrise ' + clockOf(dly.sunrise[0]) + ' &middot; Sunset ' + clockOf(dly.sunset[0]) + '</div></div></div>';
+    $("wxHeadline").textContent = t("{temp} and {desc}", { temp: tempText(c.temperature_2m), desc: I18N.lang() === "en" ? dsc.text.toLowerCase() : wxText(dsc.text) });
+    var now = '<div class="wxHero">' + Weather.icon(dsc.icon) + '<div><div class="wxBig">' + tempText(c.temperature_2m) + '</div><div class="wxSub">' +
+      esc([t("Feels like {t}", { t: tempText(c.apparent_temperature) }), t("Humidity {h}%", { h: Math.round(c.relative_humidity_2m) }),
+           t("Wind {w}", { w: Math.round(c.wind_speed_10m) + " " + t(P.units === "f" ? "mph" : "km/h") })].join(" · ")) + '</div><div class="wxSub">' +
+      esc(t("Sunrise {t}", { t: clockOf(dly.sunrise[0]) }) + " · " + t("Sunset {t}", { t: clockOf(dly.sunset[0]) })) + '</div></div></div>';
     var hours = "";
     for (var i = 0; i < Math.min(12, hr.time.length); i++) {
       var hd = Weather.describe(hr.weather_code[i], hr.is_day[i]);
@@ -806,8 +832,8 @@
     var days = "";
     for (var j = 0; j < dly.time.length; j++) {
       var dd = Weather.describe(dly.weather_code[j], 1), dt = new Date(dly.time[j] + "T12:00");
-      days += '<div class="wxDay focusable" data-key="wxd-' + j + '"><div class="wxDn">' + (j === 0 ? "Today" : dt.toLocaleDateString([], { weekday: "short" })) + '</div>' +
-        Weather.icon(dd.icon) + '<div class="wxDt">' + esc(dd.text) + '</div><div class="wxHl"><b>' + tempText(dly.temperature_2m_max[j]) + '</b> ' + tempText(dly.temperature_2m_min[j]) + '</div></div>';
+      days += '<div class="wxDay focusable" data-key="wxd-' + j + '"><div class="wxDn">' + (j === 0 ? "Today" : dt.toLocaleDateString(I18N.locale(), { weekday: "short" })) + '</div>' +
+        Weather.icon(dd.icon) + '<div class="wxDt">' + esc(wxText(dd.text)) + '</div><div class="wxHl"><b>' + tempText(dly.temperature_2m_max[j]) + '</b> ' + tempText(dly.temperature_2m_min[j]) + '</div></div>';
       bind("wxd-" + j, function () {});
     }
     $("wxBody").innerHTML = now + '<div class="sectionTitle">Next hours</div><div class="wxHours">' + hours + '</div><div class="sectionTitle">This week</div><div class="wxDays">' + days + '</div>';
@@ -818,14 +844,14 @@
     if (isNaN(d)) return "";
     var o = { hour: "numeric", minute: short ? undefined : "2-digit" };
     if (P.hours !== "auto") o.hour12 = P.hours === "12";
-    return d.toLocaleTimeString([], o);
+    return d.toLocaleTimeString(I18N.locale(), o);
   }
 
   // ---------------------------------------------------------------- settings
 
   function renderSettings() {
     var html = '<button class="lrow focusable" data-key="set-city"><span class="lname">Weather city</span><span class="lval">' +
-      (P.city ? esc(P.city.name) + (P.city.country ? ", " + esc(P.city.country) : "") : "Not set") + ' &rsaquo;</span></button>';
+      (P.city ? esc(P.city.name) + (P.city.country ? ", " + esc(P.city.country) : "") : "<span>Not set</span>") + ' &rsaquo;</span></button>';
     bind("set-city", openCity);
     SETTINGS.forEach(function (row) {
       html += cycleRow("set-" + row[0], row[1], labelOf(row[2], P[row[0]]), function (step) {
@@ -868,7 +894,7 @@
           $("settingsMsg").textContent = "";
           renderSettings(); restoreFocus("settings");
           loadWeather(true);
-          toast("Weather for " + c.name + " is on");
+          toast(t("Weather for {name} is on", { name: c.name }));
         });
         return '<button class="chip focusable" data-key="city-' + i + '">' + esc(c.name) + (c.region ? ", " + esc(c.region) : "") + (c.country ? " (" + esc(c.country) + ")" : "") + "</button>";
       }).join("");
@@ -965,7 +991,7 @@
       case "vDelete":
         if (!viewing) return;
         var gone = viewing;
-        return askConfirm("Delete “" + gone.name + "”?", function () {
+        return askConfirm(t("Delete “{name}”?", { name: wallName(gone) }), function () {
           Store.wallpaper({ action: "delete", id: gone.id }).then(function (r) {
             if (r && r.prefs) { P = r.prefs; applyPrefs(); }
             if (editingId === gone.id) editingId = null;
@@ -996,6 +1022,7 @@
     idleAt = Date.now();
     if (!ANDROID || !P) return;
     try { installed = JSON.parse(BRIDGE.apps() || "[]"); } catch (e) {}
+    takeLang();
     renderScreen(current());
     publish();          // apps may have changed: the phone shows the same ones
   };
@@ -1067,6 +1094,11 @@
 
   function homeApps() {
     return (P.apps || []).filter(function (id) { return appFor(id); }).map(function (id) { return { id: id, name: appFor(id).name }; });
+  }
+  // the installer can open the app in a language (adb: am start ... --es lang he); it becomes the setting
+  function takeLang() {
+    var l = ANDROID && BRIDGE.takeLang ? BRIDGE.takeLang() : "";
+    if (l && I18N.valid(l) && P && P.lang !== l) savePrefs({ lang: l });
   }
   function publish() {
     if (ANDROID && P && BRIDGE.publish) BRIDGE.publish(JSON.stringify({ prefs: P, tv_apps: homeApps() }));
@@ -1161,10 +1193,12 @@
     if (q.shot) stage.classList.add("shot");
     lastFocusByScreen.home = "app-" + P.apps[0];
     lastFocusByScreen.studio = "st-style";
+    I18N.observe(stage);
     applyPrefs();
     renderHome();
     tick();
     restoreFocus("home");
+    takeLang();
     publish();
     loadWeather();
     if (q.open === "look") openLook();

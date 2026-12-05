@@ -46,14 +46,14 @@ DEFAULT_PREFS = {
     "photos": [],                     # [{id, name}] sent from the phone; only /api/photo changes this
     "city": None,                     # {name, country, lat, lon} for the weather
     "units": "c", "hours": "auto", "weather": "show",
-    "saver": "clock", "saverMin": 5, "burnin": "on", "dim": "auto", "effects": "auto",
+    "saver": "clock", "saverMin": 5, "burnin": "on", "dim": "auto", "effects": "auto", "lang": "en",
 }
 CHOICES = {
     "layout": ("grid", "icons", "spotlight", "mosaic", "sidebar", "dock", "minimal"),
     "tiles": ("glass", "brand", "frost", "dark", "clear"), "labels": ("both", "logo", "name"),
     "logo": ("white", "brand"), "font": ("modern", "elegant", "rounded", "grotesk"), "clock": ("show", "hide"),
     "units": ("c", "f"), "hours": ("auto", "12", "24"), "weather": ("show", "hide"),
-    "saver": ("clock", "photos", "off"), "burnin": ("on", "off"), "dim": ("auto", "off"), "effects": ("auto", "fast", "glass"),
+    "saver": ("clock", "photos", "off"), "burnin": ("on", "off"), "dim": ("auto", "off"), "effects": ("auto", "fast", "glass"), "lang": ("en", "he", "ar"),
 }
 ID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,120}$")
 
@@ -380,7 +380,9 @@ class Handler(BaseHTTPRequestHandler):
                 if p == "/api/cleaner/tweak":
                     return self.send_json(cleaner.tweak(d.get("serial"), d.get("animations"), d.get("sleep")))
                 if p == "/api/cleaner/launcher":
-                    return self.send_json(cleaner.install_launcher(d.get("serial")))
+                    return self.send_json(cleaner.install_launcher(d.get("serial"), d.get("lang") or None))
+                if p == "/api/cleaner/tvlang":
+                    return self.send_json(cleaner.set_tv_language(d.get("serial"), d.get("lang")))
                 if p == "/api/cleaner/makehome":
                     return self.send_json(cleaner.make_home(d.get("serial")))
             except ValueError as e:

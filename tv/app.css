@@ -607,3 +607,31 @@ textarea.focused, input.focused { background: rgba(255,255,255,.18); box-shadow:
 #stage.fx-fast .chip, #stage.fx-fast .opt, #stage.fx-fast .btn, #stage.fx-fast .scard, #stage.fx-fast .card .thumb,
 #stage.fx-fast .dthumb, #stage.fx-fast .rail, #stage.fx-fast .grid, #stage.fx-fast #homeInner, #stage.fx-fast #clockBox,
 #stage.fx-fast #toast, #stage.fx-fast #nav { transition: none; }
+
+/* ---------- Hebrew and Arabic: right to left ----------
+   <html dir="rtl"> turns text and rows around; these mirror the blocks that sit at a fixed side of the screen.
+   Hebrew and Arabic letters come from the TV's own fonts (Inter has none); the clock digits stay in Inter. */
+[dir=rtl] #clockBox { left: auto; right: 110px; }
+[dir=rtl] .layout-dock #clockBox { left: auto; right: 120px; }
+[dir=rtl] .layout-minimal #clockBox { left: 0; right: 0; }
+[dir=rtl] #quick { right: auto; left: 110px; }
+[dir=rtl] #tip { right: auto; left: 110px; }
+[dir=rtl] #look { right: auto; left: 40px; }
+[dir=rtl] #nav { left: auto; right: 90px; }
+[dir=rtl] .panel.narrow { left: auto; right: 460px; }
+[dir=rtl] .check { right: auto; left: 14px; }
+[dir=rtl] .badge { left: auto; right: 12px; }
+[dir=rtl] #ready { right: auto; left: 70px; }
+[dir=rtl] .layout-spotlight #hero { left: auto; right: 120px; }
+[dir=rtl] .layout-spotlight #tiles { left: 0; right: 120px; }
+[dir=rtl] .layout-mosaic #tiles .tile .name { left: auto; right: 26px; }
+[dir=rtl] .layout-sidebar #tiles { left: auto; right: 100px; }
+[dir=rtl] .layout-sidebar #preview { left: 110px; right: 740px; }
+[dir=rtl] #preview .pvLogo img { object-position: right center; }
+[dir=rtl] .previewName { left: auto; right: 22px; }
+[dir=rtl] .lrow, [dir=rtl] .opt { text-align: right; }
+[dir=rtl] .nbtn[data-key="nav-back"] svg { transform: scaleX(-1); }
+[dir=rtl] .url, [dir=rtl] #cityInput { direction: ltr; }
+[dir=rtl] .eyebrow { letter-spacing: 0; }
+[dir=rtl] #homeInner { transform-origin: 100% 50%; }
+[dir=rtl] #stage.looking #homeInner { transform: translateX(-34px) scale(.64); }
