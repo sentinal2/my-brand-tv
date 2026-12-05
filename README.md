@@ -12,7 +12,7 @@
   <a href="#privacy"><img alt="free, no ads, no account" src="https://img.shields.io/badge/free-no%20ads%20%C2%B7%20no%20account-FF69B4"></a>
 </p>
 
-![The My-Brand-TV home screen](docs/screenshots/tv-home.jpg)
+<p align="center"><img src="docs/demo.gif" alt="My-Brand-TV in 30 seconds: the home screen, changing the look live, Wallpaper Studio, weather, 11 languages and the cleaner" width="800"></p>
 
 My-Brand-TV replaces the cluttered, ad-filled home screen of an Android TV or Google TV with your own: just your apps, a photo or wallpaper you like, the time and the weather. It also comes with a **cleaner** that runs on your computer and makes a slow TV fast again by turning off the apps you don't use. Nothing is uninstalled, and everything can be undone.
 
