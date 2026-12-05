@@ -203,7 +203,16 @@ h2 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -
 
 /* apps picker */
 #appGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; margin-top: 40px; }
-#appGrid .tile { height: 150px; gap: 12px; }
+/* Speed on TVs. This screen lists every app on the TV, so its panel and tiles skip live blur and animated
+   shadows: with them, each arrow press took ~350 ms per frame on a Mi TV (MediaTek m7322 graphics). */
+#apps .glassPanel { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16,18,24,.84); box-shadow: none; }
+#appGrid .tile {
+  height: 150px; gap: 12px;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: none; transition: none;   /* one frame per press: no animation to redraw */
+}
+#appGrid .tile.focused { box-shadow: 0 0 0 3px rgba(255,255,255,.85); }
+#appGrid .tile .name { text-shadow: none; }
 #appGrid .tile .logo { height: 54px; display: flex; }
 #appGrid .tile .logo img { width: 136px; height: 44px; filter: brightness(0) invert(1); }
 #appGrid .tile .name { font-size: 21px; display: block; }

@@ -13,6 +13,30 @@
   var ANDROID = !!BRIDGE;
   // buttons that only mean something inside the Android TV app (they open the TV's own screens)
   if (!ANDROID) Array.prototype.forEach.call(document.querySelectorAll(".androidOnly"), function (el) { el.parentNode.removeChild(el); });
+  // HDMI and other inputs: one press on the home screen lists them by name, OK switches straight to it
+  var HDMI_ICON = '<svg viewBox="0 0 24 24"><path d="M3 8.5h18v5.2l-2.4 2.8H5.4L3 13.7z"/><path d="M7 11.5h10"/></svg>';
+  function renderInputs() {
+    var list = [];
+    try { list = JSON.parse(BRIDGE.inputs ? BRIDGE.inputs() : "[]"); } catch (e) {}
+    // HDMI first, in number order (HDMI 1, HDMI 2, ...), then the rest
+    list.sort(function (a, b) {
+      return (b.hdmi - a.hdmi) || String(a.label).localeCompare(String(b.label), undefined, { numeric: true });
+    });
+    var html = list.map(function (inp, i) {
+      bind("in-" + i, function () {
+        if (BRIDGE.openInput(inp.id)) return;
+        toast("This TV couldn't switch to " + inp.label + ". Opening its own input list.");
+        BRIDGE.openInputs();
+      });
+      return '<button class="lrow action focusable" data-key="in-' + i + '">' + HDMI_ICON + esc(inp.label) + '</button>';
+    }).join("");
+    // always offer the TV's own list too: it also shows inputs some TVs don't share with apps
+    html += '<button class="lrow action focusable" data-key="in-tv"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>The TV’s own input list</button>';
+    bind("in-tv", function () { if (!BRIDGE.openInputs()) toast("This TV doesn't have an input list apps can open. Use the input button on your TV remote."); });
+    $("inputRows").innerHTML = html;
+    $("inputsMsg").textContent = list.length ? "" : "This TV doesn't share its inputs with apps. Use its own input list below.";
+    keepFocusAfterRender();
+  }
   function openTvSettings() {
     if (!BRIDGE.openSettings()) toast("This TV's settings couldn't be opened. Use the settings button on your TV remote.");
   }
@@ -91,8 +115,9 @@
   var DEFAULTS = {
     bg: { type: "preset", id: "misty-coast" }, layout: "grid", tiles: "glass", labels: "both", logo: "white", font: "modern", clock: "show",
     apps: ["netflix", "youtube", "primevideo", "disneyplus", "appletv", "hbomax", "hulu", "spotify", "plex"],
-    wallpapers: [], city: null, units: "c", hours: "auto", weather: "show", saver: "clock", saverMin: 5, burnin: "on", dim: "auto"
+    wallpapers: [], photos: [], city: null, units: "c", hours: "auto", weather: "show", saver: "clock", saverMin: 5, burnin: "on", dim: "auto"
   };
+  var MAX_WALLPAPERS = 80, MAX_PHOTOS = 40, ID_RE = /^[A-Za-z0-9_.:-]{1,120}$/;
 
   // ---------------------------------------------------------------- state
 
@@ -128,21 +153,15 @@
     load: function () {
       var p = clone(DEFAULTS);
       try { var s = JSON.parse(localStorage.getItem("mbtv.prefs") || "{}"); for (var k in s) if (k in p) p[k] = s[k]; } catch (e) {}
-      return Promise.resolve({ prefs: p, remote_url: "" });
+      return Promise.resolve({ prefs: p, remote_url: BRIDGE.remoteUrl ? BRIDGE.remoteUrl() : "" });
     },
     save: function (changes) {
       try { localStorage.setItem("mbtv.prefs", JSON.stringify(P)); } catch (e) {}
+      publish();
       return Promise.resolve();
     },
     wallpaper: function (body) {
-      if (body.action === "add") {
-        P.wallpapers = P.wallpapers.filter(function (w) { return w.id !== body.item.id; });
-        P.wallpapers.unshift(body.item);
-        if (body.use) P.bg = { type: "gen", id: body.item.id };
-      } else if (body.action === "delete") {
-        P.wallpapers = P.wallpapers.filter(function (w) { return w.id !== body.id; });
-        if (P.bg.type === "gen" && P.bg.id === body.id) P.bg = clone(DEFAULTS.bg);
-      }
+      wallpaperOp(P, body);
       return Store.save().then(function () { return { prefs: P }; });
     }
   } : {
@@ -150,6 +169,25 @@
     save: function (changes) { return api("/api/prefs", changes); },
     wallpaper: function (body) { return api("/api/wallpaper", body); }
   };
+  // Add or delete one Studio wallpaper in prefs p (android mode; server.py does the same on the computer)
+  function wallpaperOp(p, body) {
+    if (body.action === "add" && validWallpaper(body.item)) {
+      p.wallpapers = p.wallpapers.filter(function (w) { return w.id !== body.item.id; });
+      p.wallpapers.unshift(body.item);
+      p.wallpapers = p.wallpapers.slice(0, MAX_WALLPAPERS);
+      if (body.use) p.bg = { type: "gen", id: body.item.id };
+      return true;
+    }
+    if (body.action === "delete" && typeof body.id === "string") {
+      p.wallpapers = p.wallpapers.filter(function (w) { return w.id !== body.id; });
+      if (p.bg.type === "gen" && p.bg.id === body.id) p.bg = clone(DEFAULTS.bg);
+      return true;
+    }
+    return false;
+  }
+  function validWallpaper(w) {
+    return !!w && typeof w.id === "string" && ID_RE.test(w.id) && !!w.r && typeof w.r === "object" && JSON.stringify(w).length < 600;
+  }
   function api(path, body) {
     var opt = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
     return fetch(path, opt).then(function (r) { return r.json(); });
@@ -436,12 +474,19 @@
     if (name === "weather") renderWeather();
     if (name === "settings") renderSettings();
     if (name === "phone") drawQRs();
+    if (name === "inputs") renderInputs();
   }
 
   // ---------------------------------------------------------------- home
 
+  // the TV's own launchable apps, by package (android only)
+  function hasPkg(pkg) { return !!installed && installed.some(function (x) { return x.pkg === pkg; }); }
   function appFor(id) {
-    if (APPS[id]) return APPS[id];
+    if (APPS[id]) {
+      // on a TV, a known app shows only while it's installed and turned on (e.g. not turned off by the cleaner)
+      if (ANDROID && installed && APPS[id].pkg && !hasPkg(APPS[id].pkg)) return null;
+      return APPS[id];
+    }
     if (id.indexOf("pkg:") === 0 && installed) {
       var pkg = id.slice(4), a = installed.filter(function (x) { return x.pkg === pkg; })[0];
       if (a) return { name: a.label, banner: a.banner, pkg: pkg, generic: true, bg: "linear-gradient(150deg,#2b2d35,#121318)", fg: "#fff", tag: "On your TV" };
@@ -486,6 +531,7 @@
     bind("q-weather", function () { open("weather"); });
     bind("q-settings", function () { open("settings"); });
     bind("q-tvset", openTvSettings);
+    bind("q-inputs", function () { open("inputs"); });
     var ids = P.apps.filter(function (id) { return appFor(id); });
     var cols = ids.length <= 9 ? 3 : ids.length <= 12 ? 4 : 5;
     var h = new Date().getHours();
@@ -583,13 +629,15 @@
 
   // ---------------------------------------------------------------- choose apps
 
+  // factory helpers some TVs give an "open" entry, though nobody opens them on purpose
+  var HIDDEN_PKGS = { "org.chromium.webview_shell": 1, "com.mstar.netflixobserver": 1, "com.android.tv.settings": 1 };
   function pickable() {
     var ids = Object.keys(APPS);
     if (ANDROID && installed) {
       var have = {};
       installed.forEach(function (a) { have[a.pkg] = 1; });
       ids = ids.filter(function (id) { return APPS[id].internal || have[APPS[id].pkg]; });
-      installed.forEach(function (a) { if (!PKG_TO_ID[a.pkg] && a.pkg !== "com.mybrandtv.launcher") ids.push("pkg:" + a.pkg); });
+      installed.forEach(function (a) { if (!PKG_TO_ID[a.pkg] && a.pkg !== "com.mybrandtv.launcher" && !HIDDEN_PKGS[a.pkg]) ids.push("pkg:" + a.pkg); });
     }
     return ids;
   }
@@ -783,14 +831,15 @@
         if (row[0] === "hours") tick();
       });
     });
-    if (!ANDROID) {
+    if (remoteUrl()) {     // on a computer: its server; in the TV app: the TV's own remote server
       html += '<button class="lrow action focusable" data-key="set-phone"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Connect your phone</button>';
       bind("set-phone", function () { open("phone"); });
-    } else {
+    }
+    if (ANDROID) {
       html += '<button class="lrow action focusable" data-key="set-tv"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg>TV settings (Wi-Fi, picture, sound)</button>';
       html += '<button class="lrow action focusable" data-key="set-inputs"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4M7 14h2"/></svg>Inputs (HDMI)</button>';
       bind("set-tv", openTvSettings);
-      bind("set-inputs", function () { if (!BRIDGE.openInputs()) toast("This TV doesn't have an inputs screen apps can open."); });
+      bind("set-inputs", function () { open("inputs"); });
     }
     html += '<button class="lrow action focusable" data-key="set-saver">' + SPARK + 'Show the screensaver now</button>';
     bind("set-saver", function () { goHome(); showSaver(); });
@@ -934,7 +983,7 @@
     if (cmd === "home") return goHome();
     // the phone remote can jump straight to a screen
     if (cmd === "open:look") { goHome(); return openLook(); }
-    if (/^open:(studio|settings|designs|weather|apps)$/.test(cmd)) { goHome(); return open(cmd.slice(5)); }
+    if (/^open:(studio|settings|designs|weather|apps|inputs)$/.test(cmd)) { goHome(); return open(cmd.slice(5)); }
     if (cmd === "saver") { goHome(); return showSaver(); }
     if (cmd.indexOf("view:") === 0) return viewWallpaper(cmd.slice(5));
     if (cmd.indexOf("launch:") === 0) return launch(cmd.slice(7));
@@ -945,6 +994,7 @@
     if (!ANDROID || !P) return;
     try { installed = JSON.parse(BRIDGE.apps() || "[]"); } catch (e) {}
     renderScreen(current());
+    publish();          // apps may have changed: the phone shows the same ones
   };
   document.addEventListener("keydown", function (e) {
     var t = e.target, inText = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"), k = e.key;
@@ -982,8 +1032,13 @@
 
   // ---------------------------------------------------------------- QR codes
 
+  // the TV's address can change (Wi-Fi reconnects), so the TV app asks every time
+  function remoteUrl() {
+    if (ANDROID && BRIDGE.remoteUrl) REMOTE_URL = BRIDGE.remoteUrl() || "";
+    return REMOTE_URL;
+  }
   function drawQRs() {
-    if (!REMOTE_URL || typeof qrcode !== "function") return;
+    if (!remoteUrl() || typeof qrcode !== "function") return;
     $("remoteUrl").textContent = REMOTE_URL.replace("http://", "");
     var canv = document.querySelectorAll("canvas.qr");
     for (var i = 0; i < canv.length; i++) {
@@ -1002,6 +1057,57 @@
       c.setAttribute("data-url", REMOTE_URL);
     }
   }
+
+  // ---------------------------------------------------------------- phone remote inside the TV app (android mode)
+  // The app's remote server hands phone requests to this page, which checks and stores them like server.py does
+  // on the computer, then answers through BRIDGE.reply. BRIDGE.publish keeps the phone's view current.
+
+  function homeApps() {
+    return (P.apps || []).filter(function (id) { return appFor(id); }).map(function (id) { return { id: id, name: appFor(id).name }; });
+  }
+  function publish() {
+    if (ANDROID && P && BRIDGE.publish) BRIDGE.publish(JSON.stringify({ prefs: P, tv_apps: homeApps() }));
+  }
+  var CHOICES = {};
+  LOOK.concat(SETTINGS).forEach(function (row) { CHOICES[row[0]] = row[2].map(function (o) { return o[0]; }); });
+  function validPref(k, v, p) {
+    if (CHOICES[k]) return CHOICES[k].indexOf(v) >= 0;
+    if (k === "bg") {
+      if (!v || typeof v.id !== "string" || !ID_RE.test(v.id)) return false;
+      if (v.type === "photo") return (p.photos || []).some(function (x) { return x.id === v.id; });
+      if (v.type === "preset") return PRESETS.some(function (x) { return x[0] === v.id; });
+      return v.type === "gen";
+    }
+    if (k === "apps") return Array.isArray(v) && v.length <= 30 && v.every(function (a) { return typeof a === "string" && ID_RE.test(a); });
+    if (k === "city") return v === null || (!!v && typeof v.lat === "number" && typeof v.lon === "number" && typeof v.name === "string" && v.name.length < 120);
+    return false;   // wallpapers and photos only change through their own requests
+  }
+  function nameOk(s) { return String(s || "").replace(/[\x00-\x1f\x7f]/g, "").trim().slice(0, 60) || "My photo"; }
+  window.mbtvApi = function (id, kind, bodyText) {
+    var body = {}, next = clone(P), res;
+    try { body = JSON.parse(bodyText) || {}; } catch (e) {}
+    if (kind === "prefs") {
+      for (var k in body) if (k in DEFAULTS && validPref(k, body[k], next)) next[k] = body[k];
+      res = { ok: true };
+    } else if (kind === "wallpaper") {
+      res = { ok: wallpaperOp(next, body) };
+    } else if (kind === "photo-add") {
+      if ((next.photos || []).length >= MAX_PHOTOS || typeof body.id !== "string" || !/^[0-9a-f]{16}$/.test(body.id)) res = { ok: false, error: "Couldn't add the photo." };
+      else {
+        next.photos = [{ id: body.id, name: nameOk(body.name) }].concat(next.photos || []);
+        if (body.use) next.bg = { type: "photo", id: body.id };
+        res = { ok: true };
+      }
+    } else if (kind === "photo-delete") {
+      var had = (next.photos || []).some(function (x) { return x.id === body.id; });
+      next.photos = (next.photos || []).filter(function (x) { return x.id !== body.id; });
+      if (next.bg.type === "photo" && next.bg.id === body.id) next.bg = clone(DEFAULTS.bg);
+      res = had ? { ok: true } : { ok: false, error: "That photo is already gone." };
+    } else res = { ok: false, error: "Bad request." };
+    if (res.ok) { adopt({ prefs: next }); Store.save(); }
+    res.prefs = P;
+    BRIDGE.reply(id, JSON.stringify(res));
+  };
 
   // ---------------------------------------------------------------- live updates (server mode)
 
@@ -1056,6 +1162,7 @@
     renderHome();
     tick();
     restoreFocus("home");
+    publish();
     loadWeather();
     if (q.open === "look") openLook();
     else if (q.open) open(q.open);

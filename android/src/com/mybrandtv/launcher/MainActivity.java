@@ -10,7 +10,11 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.media.tv.TvContract;
+import android.media.tv.TvInputInfo;
+import android.media.tv.TvInputManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Base64;
@@ -28,6 +32,9 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -41,6 +48,7 @@ import java.util.Map;
  */
 public class MainActivity extends Activity {
     private WebView web;
+    private RemoteServer remote;
     private final Map<String, String> iconCache = new HashMap<>();
 
     @Override
@@ -75,6 +83,15 @@ public class MainActivity extends Activity {
                 return asset(req.getUrl());
             }
         });
+        // the phone remote is served by the TV itself; requests it can't answer alone go to the page
+        remote = new RemoteServer(this, new RemoteServer.Page() {
+            public void runJs(final String js) {
+                runOnUiThread(new Runnable() {
+                    public void run() { if (web != null) web.evaluateJavascript(js, null); }
+                });
+            }
+        });
+        remote.start();
         web.addJavascriptInterface(new Bridge(), "MBTV");
         web.loadUrl(APP_ORIGIN + "www/tv/index.html");
         setContentView(web);
@@ -89,18 +106,21 @@ public class MainActivity extends Activity {
      */
     static final String APP_HOST = "appassets.androidplatform.net";
     static final String APP_ORIGIN = "https://" + APP_HOST + "/";
-    private static final Map<String, String> MIME = new HashMap<>();
-    static {
-        String[][] m = {{"html", "text/html"}, {"js", "text/javascript"}, {"css", "text/css"}, {"svg", "image/svg+xml"},
-                {"jpg", "image/jpeg"}, {"png", "image/png"}, {"ttf", "font/ttf"}, {"json", "application/json"}, {"txt", "text/plain"}};
-        for (String[] e : m) MIME.put(e[0], e[1]);
-    }
+    private static final Pattern PHOTO = Pattern.compile("^www/photos/([0-9a-f]{16})(-t)?\\.jpg$");
 
     private WebResourceResponse asset(Uri u) {
         if (!"https".equals(u.getScheme()) || !APP_HOST.equals(u.getHost())) return null;   // anything else: the network
         String path = u.getPath() == null ? "" : u.getPath().replaceFirst("^/+", "");
+        Matcher pm = PHOTO.matcher(path);
+        if (pm.matches()) {                       // a photo sent from the phone (kept by the remote server)
+            try {
+                return new WebResourceResponse("image/jpeg", null, new FileInputStream(remote.photoFile(pm.group(1), pm.group(2) != null)));
+            } catch (IOException e) {
+                return notFound();
+            }
+        }
         int dot = path.lastIndexOf('.');
-        String mime = dot < 0 ? null : MIME.get(path.substring(dot + 1).toLowerCase());
+        String mime = dot < 0 ? null : RemoteServer.MIME.get(path.substring(dot + 1).toLowerCase());
         if (!path.startsWith("www/") || path.contains("..") || mime == null) return notFound();
         try {
             InputStream in = getAssets().open(path);
@@ -145,6 +165,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (remote != null) remote.stop();
         if (web != null) web.destroy();
         super.onDestroy();
     }
@@ -152,6 +173,53 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------------ bridge
 
     private class Bridge {
+        /** The TV's HDMI and other external inputs as JSON: [{id, label, hdmi}]. Empty when the TV doesn't list them. */
+        @JavascriptInterface
+        public String inputs() {
+            JSONArray out = new JSONArray();
+            try {
+                TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
+                if (tim == null) return "[]";
+                for (TvInputInfo i : tim.getTvInputList()) {
+                    if (!i.isPassthroughInput() || i.getParentId() != null) continue;      // tuners and HDMI-CEC sub-devices
+                    if (Build.VERSION.SDK_INT >= 24 && i.isHidden(MainActivity.this)) continue;  // inputs the owner hid
+                    CharSequence label = Build.VERSION.SDK_INT >= 24 ? i.loadCustomLabel(MainActivity.this) : null;
+                    if (label == null || label.length() == 0) label = i.loadLabel(MainActivity.this);
+                    out.put(new JSONObject().put("id", i.getId()).put("label", String.valueOf(label))
+                            .put("hdmi", i.getType() == TvInputInfo.TYPE_HDMI));
+                }
+            } catch (Exception ignored) {
+            }
+            return out.toString();
+        }
+
+        /** Switches the TV to one input from inputs(). False if no app on this TV can show it. */
+        @JavascriptInterface
+        public boolean openInput(String id) {
+            if (id == null) return false;
+            final Intent i = new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(id))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (getPackageManager().resolveActivity(i, 0) == null) return false;
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try { startActivity(i); } catch (Exception ignored) { }
+                }
+            });
+            return true;
+        }
+
+        /** Where a phone opens the remote (http://<TV address>:<port>/remote/), or "" without a network. */
+        @JavascriptInterface
+        public String remoteUrl() { return remote == null ? "" : remote.url(); }
+
+        /** The page's settings and home-screen apps, for phones: {prefs, tv_apps}. */
+        @JavascriptInterface
+        public void publish(String json) { if (remote != null) remote.publish(json); }
+
+        /** The page's answer to a request the remote server handed it. */
+        @JavascriptInterface
+        public void reply(int id, String json) { if (remote != null) remote.reply(id, json); }
+
         /** Launchable apps as JSON: [{pkg, label, banner}] (banner is a small PNG data URL). */
         @JavascriptInterface
         public String apps() {

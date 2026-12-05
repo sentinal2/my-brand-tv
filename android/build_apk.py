@@ -59,7 +59,7 @@ def main():
         os.makedirs(os.path.join(OUT, d), exist_ok=True)
 
     # 1. the web UI goes inside the app
-    for part in ("tv", "vendor"):
+    for part in ("tv", "vendor", "remote"):
         shutil.copytree(os.path.join(ROOT, part), os.path.join(OUT, "assets", "www", part),
                         ignore=shutil.ignore_patterns("designs-src", "*.md"))
 

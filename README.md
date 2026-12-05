@@ -24,9 +24,12 @@ The paid Higgsfield AI Studio is gone. In its place is **Wallpaper Studio**, a f
 - **Burn-in protection.** The home screen shifts a few pixels every 90 seconds.
 - **Dim at night.** The screen darkens after sunset at your city.
 - **Phone remote.** Scan a QR code on the TV. Your phone gets a d-pad, shortcuts and app launching, can switch designs and backgrounds, and has a full wallpaper studio that sends straight to the TV.
-- **Your photos.** On the phone, open *Look* and tap **Add photos**. The phone shrinks each picture to TV size before sending it, which also removes location and camera data. You can keep up to 40 photos, and the screensaver slideshow uses them too. This works when the TV screen is served by your computer; the Android TV app doesn't have it yet.
+- **Your photos.** On the phone, open *Look* and tap **Add photos**. The phone shrinks each picture to TV size before sending it, which also removes location and camera data. You can keep up to 40 photos, and the screensaver slideshow uses them too. This works both with your computer and with the Android TV app.
 - **TV Cleaner** (on your computer). It connects to an Android TV or Google TV over Wi-Fi and sorts every app into five groups: `safe`, `review`, `keep`, `yours` and `never`. It turns off the ones you pick, speeds up animations, sets the sleep timer, installs the My-Brand-TV launcher, and undoes any change with one click.
-- **Android TV app.** The same home screen as a real launcher. It lists and opens the apps installed on the TV, and handles the TV remote's Home and Back buttons.
+- **Android TV app.** The same home screen as a real launcher. It lists and opens the apps installed on the TV and handles the TV remote's Home and Back buttons. It also has:
+  - a **phone remote** built in. The TV serves it itself, so the computer can stay off: Settings → Connect your phone.
+  - quick buttons for **HDMI inputs** (one press lists HDMI 1, 2, 3…, OK switches) and the **TV's own settings**.
+  - **start at power-on**: it opens when the TV finishes starting up.
 
 ## Quick start
 
