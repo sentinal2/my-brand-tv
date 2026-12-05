@@ -2,6 +2,16 @@
 
 **A calm, ad-free home screen for any TV, plus a one-click cleaner for slow Android TVs.**
 
+<p>
+  <a href="https://github.com/sentinal2/my-brand-tv/releases/latest"><img alt="release v1.6" src="https://img.shields.io/badge/release-v1.6-blue?logo=github&logoColor=white"></a>
+  <a href="#development"><img alt="tests 15 passing" src="https://img.shields.io/badge/tests-15%20passing-brightgreen"></a>
+  <a href="LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-yellow"></a>
+  <a href="#set-it-up-on-your-tv-step-by-step"><img alt="Android TV and Google TV" src="https://img.shields.io/badge/works%20on-Android%20TV%20%C2%B7%20Google%20TV-3DDC84?logo=android&logoColor=white"></a>
+  <a href="#what-you-need-on-the-computer"><img alt="Python 3" src="https://img.shields.io/badge/python-3-3776AB?logo=python&logoColor=white"></a>
+  <a href="#what-you-get"><img alt="English, Hebrew, Arabic" src="https://img.shields.io/badge/languages-English%20%C2%B7%20Hebrew%20%C2%B7%20Arabic-8A2BE2"></a>
+  <a href="#privacy"><img alt="free, no ads, no account" src="https://img.shields.io/badge/free-no%20ads%20%C2%B7%20no%20account-FF69B4"></a>
+</p>
+
 ![The My-Brand-TV home screen](docs/screenshots/tv-home.jpg)
 
 My-Brand-TV replaces the cluttered, ad-filled home screen of an Android TV or Google TV with your own: just your apps, a photo or wallpaper you like, the time and the weather. It also comes with a **cleaner** that runs on your computer and makes a slow TV fast again by turning off the apps you don't use. Nothing is uninstalled, and everything can be undone.
