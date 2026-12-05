@@ -110,12 +110,13 @@
     ["saver", "Screensaver", [["clock", "Clock and weather"], ["photos", "Wallpaper slideshow"], ["off", "Off"]]],
     ["saverMin", "Screensaver after", [[1, "1 minute"], [3, "3 minutes"], [5, "5 minutes"], [10, "10 minutes"], [15, "15 minutes"], [30, "30 minutes"]]],
     ["burnin", "Burn-in protection", [["on", "On (OLED safe)"], ["off", "Off"]]],
-    ["dim", "Dim at night", [["auto", "After sunset"], ["off", "Off"]]]
+    ["dim", "Dim at night", [["auto", "After sunset"], ["off", "Off"]]],
+    ["effects", "Effects", [["auto", "Automatic"], ["fast", "Fast (no blur)"], ["glass", "Glass blur"]]]
   ];
   var DEFAULTS = {
     bg: { type: "preset", id: "misty-coast" }, layout: "grid", tiles: "glass", labels: "both", logo: "white", font: "modern", clock: "show",
     apps: ["netflix", "youtube", "primevideo", "disneyplus", "appletv", "hbomax", "hulu", "spotify", "plex"],
-    wallpapers: [], photos: [], city: null, units: "c", hours: "auto", weather: "show", saver: "clock", saverMin: 5, burnin: "on", dim: "auto"
+    wallpapers: [], photos: [], city: null, units: "c", hours: "auto", weather: "show", saver: "clock", saverMin: 5, burnin: "on", dim: "auto", effects: "auto"
   };
   var MAX_WALLPAPERS = 80, MAX_PHOTOS = 40, ID_RE = /^[A-Za-z0-9_.:-]{1,120}$/;
 
@@ -247,8 +248,10 @@
   function applyPrefs() {
     if (!P) return;
     var keep = stage.className.split(/\s+/).filter(function (c) {
-      return c && !/^(font|tiles|labels|logo|layout|clock)-/.test(c);
+      return c && !/^(font|tiles|labels|logo|layout|clock)-/.test(c) && c !== "fx-fast";
     });
+    // Automatic = fast in the TV app, whose graphics chip can't redraw blur quickly; glass in a computer browser
+    if (P.effects === "fast" || (P.effects !== "glass" && ANDROID)) keep.push("fx-fast");
     keep.push("font-" + P.font, "tiles-" + P.tiles, "labels-" + P.labels, "logo-" + P.logo, "layout-" + P.layout, "clock-" + P.clock);
     stage.className = keep.join(" ");
     setBackground();

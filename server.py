@@ -46,14 +46,14 @@ DEFAULT_PREFS = {
     "photos": [],                     # [{id, name}] sent from the phone; only /api/photo changes this
     "city": None,                     # {name, country, lat, lon} for the weather
     "units": "c", "hours": "auto", "weather": "show",
-    "saver": "clock", "saverMin": 5, "burnin": "on", "dim": "auto",
+    "saver": "clock", "saverMin": 5, "burnin": "on", "dim": "auto", "effects": "auto",
 }
 CHOICES = {
     "layout": ("grid", "icons", "spotlight", "mosaic", "sidebar", "dock", "minimal"),
     "tiles": ("glass", "brand", "frost", "dark", "clear"), "labels": ("both", "logo", "name"),
     "logo": ("white", "brand"), "font": ("modern", "elegant", "rounded", "grotesk"), "clock": ("show", "hide"),
     "units": ("c", "f"), "hours": ("auto", "12", "24"), "weather": ("show", "hide"),
-    "saver": ("clock", "photos", "off"), "burnin": ("on", "off"), "dim": ("auto", "off"),
+    "saver": ("clock", "photos", "off"), "burnin": ("on", "off"), "dim": ("auto", "off"), "effects": ("auto", "fast", "glass"),
 }
 ID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,120}$")
 

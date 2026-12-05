@@ -581,3 +581,25 @@ textarea.focused, input.focused { background: rgba(255,255,255,.18); box-shadow:
 #weather .wxHour { padding: 14px 6px; }
 #weather .wxDay { padding: 20px 20px; }
 .layout-minimal #wxNow { justify-content: center; }
+
+/* ---------- fast mode (Settings > Effects) ----------
+   TV graphics chips redraw live blur, large soft shadows and focus animations on every key press. On a Mi TV
+   (MediaTek m7322) that cost 65-350 ms a frame in every menu. Fast mode draws the same layout with solid tints
+   and moves focus in one frame. Background fades and the screensaver keep their slow, gentle motion. */
+#stage.fx-fast *, #stage.fx-fast *::before, #stage.fx-fast *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+#stage.fx-fast { --panel: rgba(16,18,24,.84); }
+#stage.fx-fast .tile, #stage.fx-fast .glassPanel, #stage.fx-fast #look, #stage.fx-fast #ready, #stage.fx-fast #saverCard,
+#stage.fx-fast .scard, #stage.fx-fast .btn { box-shadow: none; }
+#stage.fx-fast .tile.focused { box-shadow: 0 0 0 3px rgba(255,255,255,.85); }
+#stage.fx-fast .card.focused .thumb, #stage.fx-fast .dthumb.focused { box-shadow: 0 0 0 4px #fff; }
+#stage.fx-fast #look { background: rgba(20,20,24,.9); }
+#stage.fx-fast #ready { background: rgba(22,22,26,.92); }
+#stage.fx-fast #making, #stage.fx-fast .previewName { background: rgba(22,22,26,.85); }
+#stage.fx-fast .tile .logo img, #stage.fx-fast .mask { filter: none; }
+#stage.fx-fast.logo-white .tile .logo img { filter: brightness(0) invert(1); }
+#stage.fx-fast.tiles-brand .tile .logo img, #stage.fx-fast.logo-brand.tiles-brand .tile .logo img { filter: var(--timg); }
+#stage.fx-fast.logo-brand .tile .logo img, #stage.fx-fast .tile .logo img.banner { filter: none; }
+#stage.fx-fast .qbtn, #stage.fx-fast .tile, #stage.fx-fast .nbtn, #stage.fx-fast .lrow, #stage.fx-fast .lrow .arrow,
+#stage.fx-fast .chip, #stage.fx-fast .opt, #stage.fx-fast .btn, #stage.fx-fast .scard, #stage.fx-fast .card .thumb,
+#stage.fx-fast .dthumb, #stage.fx-fast .rail, #stage.fx-fast .grid, #stage.fx-fast #homeInner, #stage.fx-fast #clockBox,
+#stage.fx-fast #toast, #stage.fx-fast #nav { transition: none; }

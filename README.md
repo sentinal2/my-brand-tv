@@ -23,6 +23,7 @@ The paid Higgsfield AI Studio is gone. In its place is **Wallpaper Studio**, a f
 - **Screensaver.** Choose a clock with the weather, or a wallpaper slideshow with a slow zoom. The card drifts every minute so nothing burns into an OLED screen.
 - **Burn-in protection.** The home screen shifts a few pixels every 90 seconds.
 - **Dim at night.** The screen darkens after sunset at your city.
+- **Effects.** *Automatic* draws solid tints instead of live glass blur in the Android TV app, so every menu answers a key press in one frame (on a Mi TV: 20 to 50 ms instead of 100 to 350 ms). A computer browser keeps the glass. Pick *Glass blur* or *Fast* in Settings to choose yourself.
 - **Phone remote.** Scan a QR code on the TV. Your phone gets a d-pad, shortcuts and app launching, can switch designs and backgrounds, and has a full wallpaper studio that sends straight to the TV.
 - **Your photos.** On the phone, open *Look* and tap **Add photos**. The phone shrinks each picture to TV size before sending it, which also removes location and camera data. You can keep up to 40 photos, and the screensaver slideshow uses them too. This works both with your computer and with the Android TV app.
 - **TV Cleaner** (on your computer). It connects to an Android TV or Google TV over Wi-Fi and sorts every app into five groups: `safe`, `review`, `keep`, `yours` and `never`. It turns off the ones you pick, speeds up animations, sets the sleep timer, installs the My-Brand-TV launcher, and undoes any change with one click.
