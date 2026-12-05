@@ -10,6 +10,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Base64;
@@ -17,6 +18,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -24,7 +26,10 @@ import android.webkit.WebViewClient;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,21 +54,66 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(true);
+        s.setAllowFileAccess(false);          // the page is served from APP_ORIGIN below, never from file://
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setLoadWithOverviewMode(true);
-        s.setUseWideViewPort(true);
+        // The page lays out one fixed 1920x1080 stage and scales it to the screen itself. Don't let the WebView
+        // pick its own zoom (wide viewport / overview mode) or enlarge text with the TV's font-size setting:
+        // on 1080p TVs at 2x density that showed only the top-left quarter of the home screen.
+        s.setLoadWithOverviewMode(false);
+        s.setUseWideViewPort(false);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-                return !req.getUrl().toString().startsWith("file:///android_asset/");   // stay on our own page
+                return !req.getUrl().toString().startsWith(APP_ORIGIN);   // stay on our own page
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                return asset(req.getUrl());
             }
         });
         web.addJavascriptInterface(new Bridge(), "MBTV");
-        web.loadUrl("file:///android_asset/www/tv/index.html");
+        web.loadUrl(APP_ORIGIN + "www/tv/index.html");
         setContentView(web);
         web.requestFocus(View.FOCUS_DOWN);
         hideBars();
+    }
+
+    /*
+     * The web UI is served from a private https address that only exists inside this app (the address
+     * Android's own WebViewAssetLoader uses). Pages from file:// count as having no origin, so the browser
+     * engine refuses CSS masks there, and the single-colour app logos (Netflix, YouTube, ...) came out invisible.
+     */
+    static final String APP_HOST = "appassets.androidplatform.net";
+    static final String APP_ORIGIN = "https://" + APP_HOST + "/";
+    private static final Map<String, String> MIME = new HashMap<>();
+    static {
+        String[][] m = {{"html", "text/html"}, {"js", "text/javascript"}, {"css", "text/css"}, {"svg", "image/svg+xml"},
+                {"jpg", "image/jpeg"}, {"png", "image/png"}, {"ttf", "font/ttf"}, {"json", "application/json"}, {"txt", "text/plain"}};
+        for (String[] e : m) MIME.put(e[0], e[1]);
+    }
+
+    private WebResourceResponse asset(Uri u) {
+        if (!"https".equals(u.getScheme()) || !APP_HOST.equals(u.getHost())) return null;   // anything else: the network
+        String path = u.getPath() == null ? "" : u.getPath().replaceFirst("^/+", "");
+        int dot = path.lastIndexOf('.');
+        String mime = dot < 0 ? null : MIME.get(path.substring(dot + 1).toLowerCase());
+        if (!path.startsWith("www/") || path.contains("..") || mime == null) return notFound();
+        try {
+            InputStream in = getAssets().open(path);
+            boolean text = mime.startsWith("text/") || mime.equals("image/svg+xml") || mime.equals("application/json");
+            return new WebResourceResponse(mime, text ? "utf-8" : null, in);
+        } catch (IOException e) {
+            return notFound();
+        }
+    }
+
+    private static WebResourceResponse notFound() {
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(),
+                new ByteArrayInputStream(new byte[0]));
     }
 
     private void hideBars() {

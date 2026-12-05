@@ -157,11 +157,17 @@
 
   // ---------------------------------------------------------------- stage scale + clock
 
+  // Scale the 1920x1080 stage to the screen. TV web views can report their size late (0 at first, or before
+  // the app's own zoom settles), so measure the layout viewport and measure again once things have loaded.
   function fit() {
-    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    stage.style.transform = "scale(" + s + ")";
+    var de = document.documentElement;
+    var w = de.clientWidth || window.innerWidth, h = de.clientHeight || window.innerHeight;
+    if (!w || !h) return;
+    stage.style.transform = "scale(" + Math.min(w / 1920, h / 1080) + ")";
   }
   window.addEventListener("resize", fit);
+  window.addEventListener("load", fit);
+  setTimeout(fit, 300); setTimeout(fit, 1500);
   fit();
 
   function timeText(d) {
