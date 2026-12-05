@@ -109,6 +109,8 @@ h2 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -
 .tiles-clear .tile { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .tiles-clear .tile.focused { background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 
+/* Layout rules size the home screen tiles only (#tiles). Unscoped, Spotlight's 330 px tiles also widened the tiles in
+   Choose apps past the panel edge. */
 /* layout: GRID (the glass grid over a photo) */
 .layout-grid #tiles { left: 0; right: 0; top: 250px; bottom: 90px; display: flex; align-items: center; justify-content: center; }
 .layout-grid .grid { display: grid; gap: 30px; }
@@ -127,9 +129,9 @@ h2 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -
   display: flex; align-items: center; overflow: hidden;
 }
 .layout-dock .grid { display: flex; gap: 26px; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-.layout-dock .tile { flex: 0 0 auto; width: 260px; height: 166px; gap: 12px; }
-.layout-dock .tile .logo img { width: 140px; height: 48px; }
-.layout-dock .tile .name { font-size: 22px; }
+.layout-dock #tiles .tile { flex: 0 0 auto; width: 260px; height: 166px; gap: 12px; }
+.layout-dock #tiles .tile .logo img { width: 140px; height: 48px; }
+.layout-dock #tiles .tile .name { font-size: 22px; }
 .layout-dock.tiles-clear #tiles { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* layout: MINIMAL (centred clock, small logo pills) */
@@ -138,10 +140,10 @@ h2 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -
 .layout-minimal #date { font-size: 36px; margin-top: 16px; }
 .layout-minimal #tiles { left: 0; right: 0; bottom: 110px; display: flex; justify-content: center; }
 .layout-minimal .grid { display: flex; gap: 22px; }
-.layout-minimal .tile { width: 150px; height: 104px; border-radius: 30px; }
-.layout-minimal .tile .name { display: none; }
-.layout-minimal .tile .logo { height: 50px; display: flex; }
-.layout-minimal .tile .logo img { width: 104px; height: 36px; }
+.layout-minimal #tiles .tile { width: 150px; height: 104px; border-radius: 30px; }
+.layout-minimal #tiles .tile .name { display: none; }
+.layout-minimal #tiles .tile .logo { height: 50px; display: flex; }
+.layout-minimal #tiles .tile .logo img { width: 104px; height: 36px; }
 
 /* ---------- appearance sheet ---------- */
 #look {
@@ -202,7 +204,9 @@ h2 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -
 .sectionTitle { font-size: 24px; font-weight: 600; color: var(--text-2); margin: 46px 0 18px; }
 
 /* apps picker */
-#appGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; margin-top: 40px; }
+/* minmax(0, 1fr): five equal columns that always fit the panel. Plain 1fr grows a column to its longest app name
+   and pushed the fifth column past the panel's right edge. Long names end in "…" instead. */
+#appGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; margin-top: 40px; }
 /* Speed on TVs. This screen lists every app on the TV, so its panel and tiles skip live blur and animated
    shadows: with them, each arrow press took ~350 ms per frame on a Mi TV (MediaTek m7322 graphics). */
 #apps .glassPanel { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16,18,24,.84); box-shadow: none; }
@@ -215,7 +219,7 @@ h2 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -
 #appGrid .tile .name { text-shadow: none; }
 #appGrid .tile .logo { height: 54px; display: flex; }
 #appGrid .tile .logo img { width: 136px; height: 44px; filter: brightness(0) invert(1); }
-#appGrid .tile .name { font-size: 21px; display: block; }
+#appGrid .tile .name { font-size: 21px; display: block; max-width: 100%; padding: 0 16px; overflow: hidden; text-overflow: ellipsis; }
 #appGrid .tile.off { opacity: .45; }
 #appGrid .tile.off.focused { opacity: 1; }
 .check {
@@ -224,7 +228,7 @@ h2 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -
 }
 
 /* studio */
-#studioCards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 46px; }
+#studioCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 46px; }
 .scard {
   height: 250px; border-radius: 28px; overflow: hidden; position: relative; cursor: pointer; border: 1px solid rgba(255,255,255,.18);
   background: #222 center/cover; display: flex; flex-direction: column; justify-content: flex-end; padding: 26px 30px;
@@ -355,8 +359,8 @@ textarea.focused, input.focused { background: rgba(255,255,255,.18); box-shadow:
 #appGrid .mask.wd { width: 136px; height: 44px; }
 
 .tile .logo img.sm { width: 128px; height: 44px; }
-.layout-dock .tile .logo img.sm { width: 104px; height: 36px; }
-.layout-minimal .tile .logo img.sm { width: 80px; height: 28px; }
+.layout-dock #tiles .tile .logo img.sm { width: 104px; height: 36px; }
+.layout-minimal #tiles .tile .logo img.sm { width: 80px; height: 28px; }
 #appGrid .tile .logo img.sm { width: 104px; height: 34px; }
 
 
@@ -384,12 +388,12 @@ textarea.focused, input.focused { background: rgba(255,255,255,.18); box-shadow:
 .layout-icons #bgShade { background: linear-gradient(0deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.25) 45%, rgba(0,0,0,0) 70%), linear-gradient(180deg, rgba(0,0,0,.3), rgba(0,0,0,0) 25%); }
 .layout-icons #tiles { left: 120px; right: 120px; top: 470px; }
 .layout-icons .grid { display: grid; grid-template-columns: repeat(5, 300px); gap: 74px 46px; justify-content: center; }
-.layout-icons .tile { width: 300px; height: 176px; border-radius: 30px; }
-.layout-icons .tile .name { position: absolute; top: calc(100% + 16px); left: 0; right: 0; text-align: center; font-size: 23px; color: #fff !important; text-shadow: 0 2px 12px rgba(0,0,0,.5) !important; }
-.layout-icons .tile .logo img { width: 160px; height: 56px; }
-.layout-icons .tile .mask.sq { width: 76px; height: 76px; }
-.layout-icons .tile .mask.wd { width: 160px; height: 56px; }
-.layout-icons .tile.focused { transform: scale(1.12) translateY(-6px); }
+.layout-icons #tiles .tile { width: 300px; height: 176px; border-radius: 30px; }
+.layout-icons #tiles .tile .name { position: absolute; top: calc(100% + 16px); left: 0; right: 0; text-align: center; font-size: 23px; color: #fff !important; text-shadow: 0 2px 12px rgba(0,0,0,.5) !important; }
+.layout-icons #tiles .tile .logo img { width: 160px; height: 56px; }
+.layout-icons #tiles .tile .mask.sq { width: 76px; height: 76px; }
+.layout-icons #tiles .tile .mask.wd { width: 160px; height: 56px; }
+.layout-icons #tiles .tile.focused { transform: scale(1.12) translateY(-6px); }
 
 /* SPOTLIGHT (Disney+ / Google TV): a big welcome on the left, one row of cards */
 .layout-spotlight #bgShade { background: linear-gradient(90deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.35) 40%, rgba(0,0,0,0) 70%), linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,0) 45%); }
@@ -400,8 +404,8 @@ textarea.focused, input.focused { background: rgba(255,255,255,.18); box-shadow:
 .layout-spotlight #date { font-size: 22px; }
 .layout-spotlight #tiles { left: 120px; right: 0; bottom: 90px; height: 240px; overflow: visible; }
 .layout-spotlight .grid { display: flex; gap: 30px; padding: 20px 0; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-.layout-spotlight .tile { flex: 0 0 auto; width: 330px; height: 186px; border-radius: 24px; }
-.layout-spotlight .tile .logo img { width: 170px; height: 58px; }
+.layout-spotlight #tiles .tile { flex: 0 0 auto; width: 330px; height: 186px; border-radius: 24px; }
+.layout-spotlight #tiles .tile .logo img { width: 170px; height: 58px; }
 
 /* MOSAIC (Xbox / Metro): flat colour blocks of different sizes */
 .layout-mosaic #bgShade { background: rgba(0,0,0,.45); }
@@ -409,15 +413,15 @@ textarea.focused, input.focused { background: rgba(255,255,255,.18); box-shadow:
 .layout-mosaic #time { font-size: 70px; }
 .layout-mosaic #date { font-size: 22px; }
 .layout-mosaic #tiles { left: 120px; right: 120px; top: 230px; bottom: 80px; }
-.layout-mosaic .grid { display: grid; height: 100%; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(3, 1fr); grid-auto-flow: dense; gap: 20px; }
-.layout-mosaic .tile { border-radius: 14px; align-items: center; justify-content: center; }
-.layout-mosaic .tile .name { position: absolute; left: 26px; bottom: 20px; font-size: 24px; font-weight: 600; }
-.layout-mosaic .tile:nth-child(1) { grid-column: span 2; grid-row: span 2; }
-.layout-mosaic .tile.w2 { grid-column: span 2; }
-.layout-mosaic .tile:nth-child(1) .mask.sq { width: 150px; height: 150px; }
-.layout-mosaic .tile:nth-child(1) .mask.wd, .layout-mosaic .tile:nth-child(1) .logo img { width: 320px; height: 110px; }
-.layout-mosaic .tile:nth-child(1) .name { font-size: 34px; }
-.layout-mosaic .tile.focused { transform: scale(1.04); }
+.layout-mosaic .grid { display: grid; height: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 20px; }
+.layout-mosaic #tiles .tile { border-radius: 14px; align-items: center; justify-content: center; }
+.layout-mosaic #tiles .tile .name { position: absolute; left: 26px; bottom: 20px; font-size: 24px; font-weight: 600; }
+.layout-mosaic #tiles .tile:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+.layout-mosaic #tiles .tile.w2 { grid-column: span 2; }
+.layout-mosaic #tiles .tile:nth-child(1) .mask.sq { width: 150px; height: 150px; }
+.layout-mosaic #tiles .tile:nth-child(1) .mask.wd, .layout-mosaic #tiles .tile:nth-child(1) .logo img { width: 320px; height: 110px; }
+.layout-mosaic #tiles .tile:nth-child(1) .name { font-size: 34px; }
+.layout-mosaic #tiles .tile.focused { transform: scale(1.04); }
 
 /* SIDEBAR (Paramount+ / Roku): a list of apps, and a big preview of the one you're on */
 .layout-sidebar #bgShade { background: linear-gradient(90deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,.25) 38%, rgba(0,0,0,.1) 100%); }
@@ -426,13 +430,13 @@ textarea.focused, input.focused { background: rgba(255,255,255,.18); box-shadow:
 .layout-sidebar #date { font-size: 22px; }
 .layout-sidebar #tiles { left: 100px; top: 230px; width: 560px; bottom: 60px; overflow: hidden; padding: 10px 20px; }
 .layout-sidebar .grid { display: flex; flex-direction: column; gap: 12px; }
-.layout-sidebar .tile { flex-direction: row; justify-content: flex-start; gap: 24px; height: 76px; padding: 0 22px; border-radius: 18px; }
-.layout-sidebar .tile .logo { width: 110px; height: 44px; justify-content: center; }
-.layout-sidebar .tile .logo img { width: 104px; height: 34px; }
-.layout-sidebar .tile .mask.sq { width: 40px; height: 40px; }
-.layout-sidebar .tile .mask.wd { width: 104px; height: 34px; }
-.layout-sidebar .tile .name { font-size: 25px; font-weight: 600; }
-.layout-sidebar .tile.focused { transform: scale(1.04); }
+.layout-sidebar #tiles .tile { flex-direction: row; justify-content: flex-start; gap: 24px; height: 76px; padding: 0 22px; border-radius: 18px; }
+.layout-sidebar #tiles .tile .logo { width: 110px; height: 44px; justify-content: center; }
+.layout-sidebar #tiles .tile .logo img { width: 104px; height: 34px; }
+.layout-sidebar #tiles .tile .mask.sq { width: 40px; height: 40px; }
+.layout-sidebar #tiles .tile .mask.wd { width: 104px; height: 34px; }
+.layout-sidebar #tiles .tile .name { font-size: 25px; font-weight: 600; }
+.layout-sidebar #tiles .tile.focused { transform: scale(1.04); }
 .layout-sidebar #preview {
   display: flex; position: absolute; left: 740px; right: 110px; top: 230px; bottom: 120px; border-radius: 40px; padding: 70px;
   background: var(--tbg); flex-direction: column; justify-content: space-between; box-shadow: 0 40px 100px rgba(0,0,0,.45);
@@ -447,7 +451,7 @@ textarea.focused, input.focused { background: rgba(255,255,255,.18); box-shadow:
 #preview .pvHint { font-size: 22px; color: var(--tname); opacity: .6; margin-top: 28px; }
 
 /* designs gallery */
-#designGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 30px; margin-top: 40px; }
+#designGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 30px; margin-top: 40px; }
 .dcard { cursor: pointer; }
 .dthumb { aspect-ratio: 16 / 9; border-radius: 20px; background: rgba(255,255,255,.08) center/cover; position: relative; transition: transform .18s ease, box-shadow .18s ease; }
 .dname { font-size: 25px; font-weight: 600; margin-top: 14px; }
@@ -458,9 +462,9 @@ textarea.focused, input.focused { background: rgba(255,255,255,.18); box-shadow:
 .shot .focused { transform: none !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 14px 34px rgba(0,0,0,.28) !important; }
 .shot.tiles-glass .tile.focused, .shot.tiles-clear .tile.focused { background: var(--glass); }
 .shot #tip, .shot #making { display: none !important; }
-.layout-icons .tile .logo img.sm, .layout-spotlight .tile .logo img.sm { width: 120px; height: 40px; }
-.layout-mosaic .tile:not(:first-child) .logo img.sm { width: 120px; height: 40px; }
-.layout-sidebar .tile .logo img.sm { width: 76px; height: 26px; }
+.layout-icons #tiles .tile .logo img.sm, .layout-spotlight #tiles .tile .logo img.sm { width: 120px; height: 40px; }
+.layout-mosaic #tiles .tile:not(:first-child) .logo img.sm { width: 120px; height: 40px; }
+.layout-sidebar #tiles .tile .logo img.sm { width: 76px; height: 26px; }
 .shot.tiles-clear .tile.focused { background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* the sheet holds 11 rows now */
 #look { padding: 38px 36px 24px; }
@@ -524,7 +528,7 @@ textarea.focused, input.focused { background: rgba(255,255,255,.18); box-shadow:
   display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .wxHour b { color: #fff; font-size: 26px; font-weight: 600; }
 .wxHour span { font-size: 17px; color: #8fd3ff; }
-.wxDays { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.wxDays { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
 .wxDay { padding: 24px 20px; border-radius: 24px; background: rgba(255,255,255,.07); display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
   transition: transform .15s ease, background .15s ease; }
 .wxDay .wxi { width: 54px; height: 54px; }
