@@ -399,6 +399,8 @@
     if (!list.length) return;
     if (!focusEl || list.indexOf(focusEl) < 0) return setFocus(list[0]);
     var fwd = (dir === "right") !== rtl();          // toward the next item in reading order
+    // the Language row changes the reading direction itself, so a flip there would bounce between he/ar and their neighbours
+    if (focusEl.classList.contains("fixed-dir")) fwd = dir === "right";
     if ((dir === "left" || dir === "right") && focusEl.hasAttribute("data-cycle")) {
       return cycle(focusEl.getAttribute("data-cycle"), fwd ? 1 : -1);
     }
@@ -863,7 +865,7 @@
         var ch = {}; ch[row[0]] = stepIn(row[2], P[row[0]], step); savePrefs(ch); renderSettings();
         if (row[0] === "units") loadWeather(true);
         if (row[0] === "hours") tick();
-      });
+      }, row[0] === "lang" ? "fixed-dir" : "");
     });
     if (remoteUrl()) {     // on a computer: its server; in the TV app: the TV's own remote server
       html += '<button class="lrow action focusable" data-key="set-phone"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Connect your phone</button>';
