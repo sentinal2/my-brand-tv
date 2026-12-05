@@ -39,6 +39,10 @@
     $("inputsMsg").textContent = list.length ? "" : "This TV doesn't share its inputs with apps. Use its own input list below.";
     keepFocusAfterRender();
   }
+  function openWifi() {
+    if (!BRIDGE.openWifi) return openTvSettings();      // an older app without the Wi-Fi bridge
+    if (!BRIDGE.openWifi()) toast("This TV's Wi-Fi settings couldn't be opened. Use the settings button on your TV remote.");
+  }
   function openTvSettings() {
     if (!BRIDGE.openSettings()) toast("This TV's settings couldn't be opened. Use the settings button on your TV remote.");
   }
@@ -558,6 +562,7 @@
     bind("q-settings", function () { open("settings"); });
     bind("q-tvset", openTvSettings);
     bind("q-inputs", function () { open("inputs"); });
+    bind("q-wifi", openWifi);
     var ids = P.apps.filter(function (id) { return appFor(id); });
     var cols = ids.length <= 9 ? 3 : ids.length <= 12 ? 4 : 5;
     var h = new Date().getHours();

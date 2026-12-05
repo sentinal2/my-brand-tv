@@ -8,6 +8,8 @@
     ["Weather", "מזג אוויר", "الطقس"],
     ["HDMI inputs", "כניסות HDMI", "مداخل HDMI"],
     ["TV settings", "הגדרות הטלוויזיה", "إعدادات التلفاز"],
+    ["Wi-Fi", "Wi-Fi", "Wi-Fi"],
+    ["This TV's Wi-Fi settings couldn't be opened. Use the settings button on your TV remote.", "לא ניתן לפתוח את הגדרות ה-Wi-Fi של הטלוויזיה. השתמשו בכפתור ההגדרות בשלט.", "تعذّر فتح إعدادات Wi-Fi في التلفاز. استخدم زر الإعدادات في جهاز التحكم."],
     ["My-Brand-TV settings", "הגדרות My-Brand-TV", "إعدادات My-Brand-TV"],
     ["Late night", "לילה טוב", "تصبح على خير"],
     ["Good morning", "בוקר טוב", "صباح الخير"],

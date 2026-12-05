@@ -293,6 +293,19 @@ public class MainActivity extends Activity {
             return true;
         }
 
+        /** Opens the TV's Wi-Fi settings, or its main settings if it has no Wi-Fi screen apps can open. */
+        @JavascriptInterface
+        public boolean openWifi() {
+            final Intent i = new Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (getPackageManager().resolveActivity(i, 0) == null) return openSettings();
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try { startActivity(i); } catch (Exception ignored) { }
+                }
+            });
+            return true;
+        }
+
         @JavascriptInterface
         public boolean openInputs() {
             final Intent i = new Intent("com.android.tv.action.VIEW_INPUTS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
