@@ -1,10 +1,10 @@
-# My-Brand-TV
+<h1 align="center"><img src="docs/icon.svg" alt="" width="44" height="44" align="absmiddle">&nbsp;My-Brand-TV</h1>
 
-**A calm, ad-free home screen for any TV, plus a one-click cleaner for slow Android TVs.**
+<p align="center"><b>A calm, ad-free home screen for any TV, plus a one-click cleaner for slow Android TVs.</b></p>
 
-<p>
+<p align="center">
   <a href="https://github.com/sentinal2/my-brand-tv/releases/latest"><img alt="release v1.7" src="https://img.shields.io/badge/release-v1.7-blue?logo=github&logoColor=white"></a>
-  <a href="#development"><img alt="tests 15 passing" src="https://img.shields.io/badge/tests-15%20passing-brightgreen"></a>
+  <a href="#development"><img alt="tests 18 passing" src="https://img.shields.io/badge/tests-18%20passing-brightgreen"></a>
   <a href="LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-yellow"></a>
   <a href="#set-it-up-on-your-tv-step-by-step"><img alt="Android TV and Google TV" src="https://img.shields.io/badge/works%20on-Android%20TV%20%C2%B7%20Google%20TV-3DDC84?logo=android&logoColor=white"></a>
   <a href="#what-you-need-on-the-computer"><img alt="Python 3" src="https://img.shields.io/badge/python-3-3776AB?logo=python&logoColor=white"></a>
