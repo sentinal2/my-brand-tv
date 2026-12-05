@@ -199,10 +199,8 @@
     ["Steer the TV, switch designs, make wallpapers and send your own photos from your phone. It needs to be on the same Wi-Fi.", "שלטו בטלוויזיה, החליפו עיצובים, צרו טפטים ושלחו תמונות משלכם מהטלפון. הטלפון צריך להיות באותה רשת Wi-Fi.", "تحكّم بالتلفاز وبدّل التصاميم واصنع الخلفيات وأرسل صورك من هاتفك. يجب أن يكون على شبكة Wi-Fi نفسها."],
     ["Inputs", "כניסות", "المداخل"],
     ["Switch to HDMI", "מעבר ל-HDMI", "الانتقال إلى HDMI"],
-    ["The TV’s own input list", "רשימת הכניסות של הטלוויזיה", "قائمة مداخل التلفاز"],
-    ["This TV couldn't switch to {name}. Opening its own input list.", "הטלוויזיה לא הצליחה לעבור ל-{name}. פותחים את רשימת הכניסות שלה.", "تعذّر على التلفاز الانتقال إلى {name}. نفتح قائمة مداخله."],
-    ["This TV doesn't have an input list apps can open. Use the input button on your TV remote.", "לטלוויזיה הזו אין רשימת כניסות שאפליקציות יכולות לפתוח. השתמשו בכפתור הכניסות בשלט.", "لا يملك هذا التلفاز قائمة مداخل يمكن للتطبيقات فتحها. استخدم زر المداخل في جهاز التحكم."],
-    ["This TV doesn't share its inputs with apps. Use its own input list below.", "הטלוויזיה הזו לא משתפת את הכניסות שלה עם אפליקציות. השתמשו ברשימת הכניסות שלה למטה.", "لا يشارك هذا التلفاز مداخله مع التطبيقات. استخدم قائمة مداخله أدناه."],
+    ["This TV couldn't switch to {name}. Use the input button on your TV remote.", "הטלוויזיה לא הצליחה לעבור ל-{name}. השתמשו בכפתור הכניסות בשלט.", "تعذّر على التلفاز الانتقال إلى {name}. استخدم زر المداخل في جهاز التحكم."],
+    ["This TV doesn't share its inputs with apps. Use the input button on your TV remote.", "הטלוויזיה הזו לא משתפת את הכניסות שלה עם אפליקציות. השתמשו בכפתור הכניסות בשלט.", "لا يشارك هذا التلفاز مداخله مع التطبيقات. استخدم زر المداخل في جهاز التحكم."],
     ["This TV's settings couldn't be opened. Use the settings button on your TV remote.", "לא ניתן לפתוח את הגדרות הטלוויזיה. השתמשו בכפתור ההגדרות בשלט.", "تعذّر فتح إعدادات التلفاز. استخدم زر الإعدادات في جهاز التحكم."],
 
     // settings

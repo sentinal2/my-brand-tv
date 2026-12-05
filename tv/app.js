@@ -27,16 +27,12 @@
     var html = list.map(function (inp, i) {
       bind("in-" + i, function () {
         if (BRIDGE.openInput(inp.id)) return;
-        toast(t("This TV couldn't switch to {name}. Opening its own input list.", { name: inp.label }));
-        BRIDGE.openInputs();
+        toast(t("This TV couldn't switch to {name}. Use the input button on your TV remote.", { name: inp.label }));
       });
       return '<button class="lrow action focusable" data-key="in-' + i + '">' + HDMI_ICON + esc(inp.label) + '</button>';
     }).join("");
-    // always offer the TV's own list too: it also shows inputs some TVs don't share with apps
-    html += '<button class="lrow action focusable" data-key="in-tv"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>The TV’s own input list</button>';
-    bind("in-tv", function () { if (!BRIDGE.openInputs()) toast("This TV doesn't have an input list apps can open. Use the input button on your TV remote."); });
     $("inputRows").innerHTML = html;
-    $("inputsMsg").textContent = list.length ? "" : "This TV doesn't share its inputs with apps. Use its own input list below.";
+    $("inputsMsg").textContent = list.length ? "" : "This TV doesn't share its inputs with apps. Use the input button on your TV remote.";
     keepFocusAfterRender();
   }
   function openWifi() {

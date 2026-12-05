@@ -306,17 +306,6 @@ public class MainActivity extends Activity {
             return true;
         }
 
-        @JavascriptInterface
-        public boolean openInputs() {
-            final Intent i = new Intent("com.android.tv.action.VIEW_INPUTS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (getPackageManager().resolveActivity(i, 0) == null) return false;
-            runOnUiThread(new Runnable() {
-                public void run() {
-                    try { startActivity(i); } catch (ActivityNotFoundException ignored) { }
-                }
-            });
-            return true;
-        }
     }
 
     private String art(PackageManager pm, ResolveInfo r, String pkg) {
