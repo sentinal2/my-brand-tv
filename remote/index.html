@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>My-Brand-TV Remote</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("../tv/fonts/InterVariable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+  /* Same look as the TV: the TV's own background, blurred, with glass on top. */
+  :root {
+    --text: #fff; --text-2: rgba(255,255,255,.72); --text-3: rgba(255,255,255,.5);
+    --glass: rgba(255,255,255,.12); --glass-2: rgba(255,255,255,.22); --edge: rgba(255,255,255,.18);
+    --danger: #ff6b5e; --ui: "Inter", -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: #000; color: var(--text); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; color: inherit; cursor: pointer; }
+  .hidden { display: none !important; }
+  #wall { position: fixed; inset: -40px; background: #222 center/cover; filter: blur(34px) saturate(140%); transform: scale(1.1); transition: background-image .6s ease; }
+  #shade { position: fixed; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.6)); }
+  .glass { background: var(--glass); border: 1px solid var(--edge); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+  #app { position: relative; max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 110px); }
+  header { position: sticky; top: calc(env(safe-area-inset-top) + 8px); z-index: 5; display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .round { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; padding: 0; }
+  .round svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .round:active { background: var(--glass-2); transform: scale(.94); }
+  .title { flex: 1 1 auto; text-align: center; }
+  .title b { display: block; font-size: 18px; font-weight: 700; letter-spacing: -.2px; }
+  .conn { font-size: 13px; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; }
+  .conn i { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; display: inline-block; }
+  .conn.off i { background: var(--danger); }
+  h2 { font-size: 28px; font-weight: 700; letter-spacing: -.5px; margin: 0 0 4px; }
+  .lede { color: var(--text-2); font-size: 15px; margin: 0 0 16px; line-height: 1.45; }
+  .section { font-size: 12.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-2); margin: 28px 0 12px; }
+  .pane { display: none; animation: fade .25s ease; }
+  .pane.on { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  /* d-pad */
+  .pad { position: relative; width: 290px; height: 290px; margin: 6px auto 24px; border-radius: 50%; }
+  .pad button { position: absolute; border: 0; background: transparent; width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .pad button svg { width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .pad button:active { background: var(--glass-2); }
+  .pad .up { left: 99px; top: 4px; } .pad .down { left: 99px; bottom: 4px; }
+  .pad .left { left: 4px; top: 99px; } .pad .right { right: 4px; top: 99px; }
+  .pad .ok { left: 87px; top: 87px; width: 116px; height: 116px; background: #fff; color: #111; font-size: 19px; font-weight: 800; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .pad .ok:active { background: #ddd; transform: scale(.96); }
+  .keys { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .key { height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; }
+  .key svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .key:active { background: var(--glass-2); transform: scale(.97); }
+  .jump { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .jcard { border-radius: 20px; padding: 16px; text-align: left; display: flex; align-items: center; gap: 12px; min-height: 70px; }
+  .jcard:active { background: var(--glass-2); transform: scale(.97); }
+  .jcard .ic { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; background: rgba(255,255,255,.14); }
+  .jcard .ic svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .jcard .ic.st { background: linear-gradient(135deg,#8b7bff,#ff7eb6); }
+  .jcard b { display: block; font-size: 15.5px; font-weight: 600; }
+  .jcard span { font-size: 13px; color: var(--text-2); }
+  .rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 4px 16px 6px; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .pcard { flex: 0 0 auto; width: 170px; scroll-snap-align: start; border: 0; background: transparent; padding: 0; text-align: left; }
+  .pcard .th { width: 170px; height: 96px; border-radius: 14px; background: rgba(255,255,255,.1) center/cover; position: relative; }
+  .pcard .th .tag { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.55); padding: 3px 8px; border-radius: 999px; }
+  .pcard .nm { font-size: 14px; font-weight: 600; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pcard .sb { font-size: 12.5px; color: var(--text-3); margin-top: 2px; }
+  .pcard.on .th { box-shadow: 0 0 0 3px #fff; }
+  .bggrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bgcard { border: 0; padding: 0; border-radius: 14px; aspect-ratio: 16 / 9; background: rgba(255,255,255,.1) center/cover; position: relative; overflow: hidden; }
+  .bgcard span { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 7px; font-size: 12.5px; font-weight: 600; text-align: left; background: linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,0)); }
+  .bgcard.on { box-shadow: 0 0 0 3px #fff; }
+  /* studio */
+  .easel { width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.45); background: #000; }
+  .easel canvas { width: 100%; height: 100%; display: block; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; border-radius: 999px; font-size: 14px; font-weight: 600; padding: 9px 14px; display: inline-flex; align-items: center; gap: 8px; }
+  .chip.on { background: #fff; color: #111; border-color: #fff; }
+  .sw { display: inline-flex; border-radius: 5px; overflow: hidden; }
+  .sw i { width: 8px; height: 16px; display: block; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .btn { width: 100%; border: 0; border-radius: 16px; font-size: 16.5px; font-weight: 700; padding: 15px; }
+  .btn.primary { background: #fff; color: #111; }
+  .btn:active { transform: scale(.98); }
+  .msg { font-size: 14.5px; margin-top: 12px; min-height: 20px; line-height: 1.4; color: var(--text-2); text-align: center; }
+  /* tab bar */
+  nav {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 14px); z-index: 6;
+    width: min(488px, calc(100% - 32px)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; border-radius: 26px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.35);
+  }
+  nav button { border: 0; background: transparent; border-radius: 20px; padding: 9px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+  nav button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  nav button.on { background: rgba(255,255,255,.92); color: #111; }
+</style>
+</head>
+<body>
+<div id="wall"></div><div id="shade"></div>
+<div id="app">
+  <header>
+    <button class="round glass" data-cmd="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="title"><b>My-Brand-TV</b><span class="conn" id="conn"><i></i><span id="connText">Connecting…</span></span></div>
+    <button class="round glass" data-cmd="home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg></button>
+  </header>
+
+  <!-- REMOTE -->
+  <section class="pane on" id="pane-remote">
+    <div class="pad glass">
+      <button class="up" data-cmd="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="left" data-cmd="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="ok" data-cmd="ok">OK</button>
+      <button class="right" data-cmd="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="down" data-cmd="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div class="keys">
+      <button class="key glass" data-cmd="back"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Back</button>
+      <button class="key glass" data-cmd="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>Home</button>
+      <button class="key glass" data-cmd="saver"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Rest</button>
+    </div>
+    <div class="section">Open on the TV</div>
+    <div class="jump">
+      <button class="jcard glass" data-cmd="open:studio"><span class="ic st"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/></svg></span><div><b>Studio</b><span>Make a wallpaper</span></div></button>
+      <button class="jcard glass" data-cmd="open:look"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/></svg></span><div><b>Appearance</b><span>Change the look</span></div></button>
+      <button class="jcard glass" data-cmd="open:weather"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-8 5.5 5.5 0 0 1 10.6 1.5A3.3 3.3 0 0 1 17 18z"/></svg></span><div><b>Weather</b><span>Today and the week</span></div></button>
+      <button class="jcard glass" data-cmd="open:settings"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span><div><b>Settings</b><span>Weather, screensaver</span></div></button>
+    </div>
+    <div id="appsBox">
+      <div class="section">Your apps</div>
+      <div class="rail" id="appRail"></div>
+    </div>
+  </section>
+
+  <!-- LOOK -->
+  <section class="pane" id="pane-look">
+    <h2>Make the TV yours</h2>
+    <p class="lede">Tap a design or a background. The TV changes right away.</p>
+    <div class="section">Design</div>
+    <div class="rail" id="designs"></div>
+    <div class="section">Background</div>
+    <div class="bggrid" id="bgs"></div>
+  </section>
+
+  <!-- STUDIO -->
+  <section class="pane" id="pane-studio">
+    <h2>Wallpaper Studio</h2>
+    <p class="lede">Free and offline. Pick a style and colors, then send it to the TV.</p>
+    <div class="easel"><canvas id="easel" width="640" height="360"></canvas></div>
+    <div class="section">Style</div>
+    <div class="chips" id="styleChips"></div>
+    <div class="section">Colors</div>
+    <div class="chips" id="palChips"></div>
+    <div class="section">Light</div>
+    <div class="chips" id="lightChips"></div>
+    <div class="row2">
+      <button class="btn glass" id="shuffle">Shuffle</button>
+      <button class="btn glass" id="surprise">Surprise me</button>
+    </div>
+    <button class="btn primary" id="sendWall" style="margin-top:10px">Put it on the TV</button>
+    <div class="msg" id="studioMsg"></div>
+  </section>
+</div>
+<nav class="glass">
+  <button class="on" data-pane="remote"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="5"/><circle cx="12" cy="8" r="1.6"/><path d="M12 13v4"/></svg>Remote</button>
+  <button data-pane="look"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg>Look</button>
+  <button data-pane="studio"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg>Studio</button>
+</nav>
+<script src="../tv/designs.js"></script>
+<script src="../tv/studio.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+  var DESIGNS = window.MBTV_DESIGNS, PRESETS = window.MBTV_PRESETS, BUILTIN = window.MBTV_BUILTIN;
+  var NAMES = { netflix: "Netflix", youtube: "YouTube", primevideo: "Prime Video", disneyplus: "Disney+", appletv: "Apple TV", hbomax: "HBO Max",
+    hulu: "Hulu", spotify: "Spotify", paramountplus: "Paramount+", peacock: "Peacock", youtubetv: "YouTube TV", twitch: "Twitch", plex: "Plex",
+    jellyfin: "Jellyfin", crunchyroll: "Crunchyroll", tubi: "Tubi", youtubemusic: "YouTube Music", applemusic: "Apple Music", stremio: "Stremio", vimeo: "Vimeo" };
+  var S = null, recipe = Studio.surprise();
+
+  function api(path, body) {
+    var opt = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+    return fetch(path, opt).then(function (r) { return r.json(); });
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function buzz() { if (navigator.vibrate) navigator.vibrate(8); }
+  function walls() { return BUILTIN.concat(S ? S.prefs.wallpapers : []); }
+  function bgUrl(bg, w, h) {
+    if (bg && bg.type === "gen") {
+      var wp = walls().filter(function (x) { return x.id === bg.id; })[0];
+      if (wp) return Studio.url(wp.r, w || 320, h || 180);
+    }
+    return "../tv/backgrounds/" + (bg && bg.type === "preset" ? bg.id : "misty-coast") + ".jpg";
+  }
+
+  // ---- tabs
+  each(document.querySelectorAll("nav button"), function (b) {
+    b.onclick = function () {
+      each(document.querySelectorAll("nav button"), function (x) { x.classList.toggle("on", x === b); });
+      each(document.querySelectorAll(".pane"), function (p) { p.classList.toggle("on", p.id === "pane-" + b.getAttribute("data-pane")); });
+      if (b.getAttribute("data-pane") === "studio") paint();
+      window.scrollTo(0, 0);
+    };
+  });
+  var startTab = document.querySelector('nav button[data-pane="' + location.hash.slice(1) + '"]');
+  if (startTab) setTimeout(function () { startTab.click(); }, 0);
+
+  // ---- remote buttons
+  function send(cmd) { buzz(); api("/api/remote", { cmd: cmd }).catch(offline); }
+  each(document.querySelectorAll("[data-cmd]"), function (b) { b.addEventListener("click", function () { send(b.getAttribute("data-cmd")); }); });
+
+  function renderApps() {
+    var ids = (S.prefs.apps || []).filter(function (id) { return NAMES[id] || id.indexOf("pkg:") === 0; });
+    $("appsBox").classList.toggle("hidden", !ids.length);
+    $("appRail").innerHTML = ids.map(function (id) {
+      var logo = NAMES[id] ? "../tv/logos/" + id + ".svg" : "";
+      return '<button class="pcard" data-id="' + esc(id) + '"><div class="th glass" style="display:flex;align-items:center;justify-content:center">' +
+        (logo ? '<img src="' + logo + '" alt="" style="max-width:96px;max-height:40px;filter:brightness(0) invert(1)">' : '<b>' + esc(id.slice(4).split(".").pop()) + '</b>') +
+        '</div><div class="nm">' + esc(NAMES[id] || id.slice(4)) + '</div></button>';
+    }).join("");
+    each($("appRail").children, function (b) { b.onclick = function () { send("launch:" + b.getAttribute("data-id")); }; });
+  }
+
+  // ---- look tab
+  function renderLook() {
+    $("designs").innerHTML = DESIGNS.map(function (d) {
+      var on = Object.keys(d.p).every(function (k) { return same(d.p[k], S.prefs[k]); });
+      return '<button class="pcard' + (on ? " on" : "") + '" data-d="' + d.id + '"><div class="th" style="background-image:url(\'../tv/designs/' + d.id +
+        '.jpg\'),url(\'' + bgUrl(d.p.bg) + '\')">' + (on ? '<span class="tag">On now</span>' : '') + '</div><div class="nm">' + d.name + '</div><div class="sb">' + d.desc + '</div></button>';
+    }).join("");
+    each($("designs").children, function (b) {
+      b.onclick = function () {
+        var d = DESIGNS.filter(function (x) { return x.id === b.getAttribute("data-d"); })[0];
+        buzz(); api("/api/prefs", d.p).then(refresh);
+      };
+    });
+    var bgs = PRESETS.map(function (p) { return { bg: { type: "preset", id: p[0] }, name: p[1] }; });
+    walls().forEach(function (w) { bgs.push({ bg: { type: "gen", id: w.id }, name: w.name }); });
+    $("bgs").innerHTML = bgs.map(function (b, i) {
+      return '<button class="bgcard' + (same(b.bg, S.prefs.bg) ? " on" : "") + '" data-i="' + i + '" style="background-image:url(\'' + bgUrl(b.bg) + '\')"><span>' + esc(b.name) + '</span></button>';
+    }).join("");
+    each($("bgs").children, function (el) {
+      el.onclick = function () { buzz(); api("/api/prefs", { bg: bgs[Number(el.getAttribute("data-i"))].bg }).then(refresh); };
+    });
+  }
+
+  // ---- studio tab
+  function chips(box, list, cur, fn, sw) {
+    box.innerHTML = list.map(function (o) {
+      return '<button class="chip glass' + (o[0] === cur ? " on" : "") + '" data-v="' + o[0] + '">' +
+        (sw ? '<span class="sw">' + o[2].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + "</span>" : "") + esc(o[1]) + "</button>";
+    }).join("");
+    each(box.children, function (b) { b.onclick = function () { buzz(); fn(b.getAttribute("data-v")); }; });
+  }
+  function renderStudio() {
+    chips($("styleChips"), Studio.STYLES, recipe.style, function (v) { recipe.style = v; renderStudio(); paint(); });
+    chips($("palChips"), Studio.PALETTES, recipe.palette, function (v) { recipe.palette = v; renderStudio(); paint(); }, true);
+    chips($("lightChips"), Studio.LIGHT, recipe.light, function (v) { recipe.light = v; renderStudio(); paint(); });
+  }
+  function paint() { Studio.render($("easel"), recipe, 640, 360); }
+  $("shuffle").onclick = function () { buzz(); recipe.seed = (Math.random() * 4294967295) >>> 0 || 1; paint(); };
+  $("surprise").onclick = function () { buzz(); recipe = Studio.surprise(); renderStudio(); paint(); };
+  $("sendWall").onclick = function () {
+    buzz();
+    var item = { id: "w" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), name: Studio.name(recipe), r: Studio.normalize(recipe) };
+    $("studioMsg").textContent = "Sending…";
+    api("/api/wallpaper", { action: "add", item: item, use: true }).then(function () {
+      $("studioMsg").textContent = "It's on the TV now. Saved to your wallpapers too.";
+      refresh();
+    }).catch(offline);
+  };
+
+  // ---- state
+  function offline() { $("conn").classList.add("off"); $("connText").textContent = "Can't reach the TV"; }
+  function refresh() {
+    return api("/api/state").then(function (st) {
+      S = st;
+      $("conn").classList.remove("off"); $("connText").textContent = "Connected to your TV";
+      $("wall").style.backgroundImage = "url('" + bgUrl(S.prefs.bg, 480, 270) + "')";
+      renderApps(); renderLook();
+    }).catch(offline);
+  }
+  var ev = -1, rn = -1;
+  function listen() {
+    fetch("/api/wait?e=" + ev + "&r=" + rn).then(function (r) { return r.json(); }).then(function (w) {
+      var changed = w.event !== ev; ev = w.event; rn = w.remote.n;
+      return changed ? refresh() : null;
+    }).catch(function () { offline(); return new Promise(function (r) { setTimeout(r, 3000); }); }).then(listen);
+  }
+  renderStudio();
+  refresh().then(listen);
+})();
+</script>
+</body>
+</html>

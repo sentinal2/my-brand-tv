@@ -1,0 +1,114 @@
+# My-Brand-TV
+
+**A calm, ad-free home screen for any TV, plus a one-click cleaner for slow Android TVs.**
+
+My-Brand-TV combines the best ideas from four projects into one app:
+
+| From | What My-Brand-TV keeps |
+|---|---|
+| Nova TV | The 1920×1080 glass home screen, designs, the Appearance builder and the phone remote |
+| [tv-detox](https://github.com/Ansub/tv-detox) | Safe debloating over ADB: turn apps off, never uninstall, and keep an undo list |
+| [free-my-tv](https://github.com/simbasjungles/free-my-tv) | Free weather, a screensaver, burn-in protection and dimming after sunset |
+| [cleanyourtv](https://github.com/Gathin23/cleanyourtv) | A backup before every change, one-click restore, a never-disable safety list, and a native launcher APK |
+
+The paid Higgsfield AI Studio is gone. In its place is **Wallpaper Studio**, a free wallpaper maker that runs entirely on the TV.
+
+---
+
+## What you get
+
+- **Home screen.** Your apps on glass tiles over a photo or one of your own wallpapers. There are 8 designs and 7 layouts (Grid, App icons, Spotlight, Mosaic, Sidebar, Dock and Minimal), plus tile, label, logo, font and clock options. Every change shows live.
+- **Wallpaper Studio** (free and offline). It has 10 styles (Silk, Aurora, Peaks, Waves, Dunes, Nebula, Bokeh, Prism, Retro and Orbs) and 16 color palettes, with light, detail and film-grain controls and endless variations. Each wallpaper is stored as a small recipe, so saving one takes a few bytes and nothing is uploaded.
+- **Weather.** The current conditions sit under the clock, and a full screen shows the next 12 hours and the next 6 days. Data comes from [Open-Meteo](https://open-meteo.com): free, with no key and no account.
+- **Screensaver.** Choose a clock with the weather, or a wallpaper slideshow with a slow zoom. The card drifts every minute so nothing burns into an OLED screen.
+- **Burn-in protection.** The home screen shifts a few pixels every 90 seconds.
+- **Dim at night.** The screen darkens after sunset at your city.
+- **Phone remote.** Scan a QR code on the TV. Your phone gets a d-pad, shortcuts and app launching, can switch designs and backgrounds, and has a full wallpaper studio that sends straight to the TV.
+- **TV Cleaner** (on your computer). It connects to an Android TV or Google TV over Wi-Fi and sorts every app into five groups: `safe`, `review`, `keep`, `yours` and `never`. It turns off the ones you pick, speeds up animations, sets the sleep timer, installs the My-Brand-TV launcher, and undoes any change with one click.
+- **Android TV app.** The same home screen as a real launcher. It lists and opens the apps installed on the TV, and handles the TV remote's Home and Back buttons.
+
+## Quick start
+
+You need Python 3, with no extra packages.
+
+```powershell
+py server.py
+```
+
+On a Mac or Linux, run `python3 server.py`. You can also double-click `run-windows.bat` or `run-mac.command`.
+
+| Open | For |
+|---|---|
+| `http://localhost:4940` | The TV screen. Press F11 for full screen. |
+| `http://<this-computer's-IP>:4940` | The same screen in a smart TV's browser app |
+| Settings → **Connect your phone** | The phone remote (scan the QR code) |
+| `http://localhost:4940/cleaner/` | **TV Cleaner**. It only opens on this computer. |
+
+Use the arrow keys, Enter and Esc, exactly like a remote. Press `S` on the home screen to start the screensaver.
+
+## Putting it on your TV
+
+1. **Any TV, with an HDMI cable.** Plug the computer into the TV, open `http://localhost:4940` and press F11.
+2. **A smart TV with a browser.** Open the TV's browser and go to `http://<computer-IP>:4940`. The computer must stay on, on the same Wi-Fi.
+3. **Android TV or Google TV, as a real app.** Build the APK and install it from TV Cleaner (step 3, *Speed & home*):
+
+   ```powershell
+   py android/build_apk.py
+   ```
+
+   This needs a JDK 17+ and the Android SDK (platform + build-tools). The APK lands in `android/build/MyBrandTV.apk`. Inside the app, the home screen shows the apps really installed on the TV, and your settings are stored on the TV itself.
+
+## TV Cleaner, safely
+
+1. On the TV, go to *Settings → System → About* and press **Build** 7 times. Then turn on **USB debugging** in *Developer options*.
+2. Open `http://localhost:4940/cleaner/`, type the TV's IP and press **Connect**. Press **Allow** on the TV.
+3. Review the list. Only `safe` apps are pre-selected. `never` apps are locked.
+4. Press **Turn off selected**. A backup is written before anything changes.
+5. When you're done, turn USB/Network debugging **off** again on the TV.
+
+The safety rules are enforced by the server, not only by the page:
+
+- Apps are turned off (`pm disable-user --user 0`) and are never uninstalled.
+- A backup of the old state is saved to `backups/` **before** each change. The Undo tab restores it.
+- These are never turned off, even if asked:
+  - anything the TV needs to start
+  - persistent apps
+  - keyboards
+  - apps that saved a Wi-Fi network (turning them off erases it)
+  - Google TV's own home screen
+- Every verdict is checked again on the TV right before the change. If the app list can't be read completely, nothing changes.
+- The cleaner endpoints only answer requests from this computer, and only from its own page.
+
+> [!WARNING]
+> Debloating system apps carries some risk on some TVs. Everything is reversible from the Undo tab, but you use it at your own risk.
+
+## Privacy
+
+- Nothing is uploaded. Wallpapers are drawn on your device.
+- The only outside requests are the weather (Open-Meteo, sending your city's coordinates) and the optional web fonts.
+- Settings live in `data/prefs.json` on your computer, or on the TV in the Android app.
+
+## Project layout
+
+```
+server.py            stdlib HTTP server: prefs, live updates for the TV + phone, cleaner API
+cleaner.py           ADB logic: scan, verdicts, disable with backup, restore, tweaks, launcher install
+tv/                  the TV screen (index.html, app.js, app.css, studio.js, weather.js, designs.js)
+remote/              the phone remote
+cleaner/             the TV Cleaner page (PC only)
+android/             the Android TV launcher (WebView + bridge) and build_apk.py (no Gradle)
+tests/               cleaner tests against a fake TV
+```
+
+## Development
+
+```powershell
+py -m unittest discover -s tests
+```
+
+## Credits
+
+- Ideas and the never-disable package list come from **tv-detox** (MIT, © Ansub Khan), **free-my-tv** (MIT) and **cleanyourtv** (MIT, © Gathin). No code was copied verbatim, and the package lists are factual compatibility data.
+- [Inter](https://rsms.me/inter/) font, under the SIL Open Font License (`tv/fonts/OFL.txt`).
+- Streaming service logos are trademarks of their owners. They are used only to label the apps on your own TV.
+- Weather from [Open-Meteo](https://open-meteo.com) (CC BY 4.0).

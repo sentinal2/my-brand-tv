@@ -1,0 +1,11 @@
+# personal data and device backups
+data/
+backups/
+# Android build output and the signing key (keep key.jks safe, never commit it)
+android/build/
+android/key.jks
+*.idsig
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My-Brand-TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Nunito:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="stage" class="font-modern tiles-glass labels-both logo-white layout-grid">
+
+  <!-- background: a photo or a wallpaper made in Wallpaper Studio (two layers cross-fade) -->
+  <div id="bg">
+    <img id="bgA" class="bgLayer" alt="">
+    <img id="bgB" class="bgLayer" alt="">
+    <div id="bgShade"></div>
+  </div>
+
+  <!-- HOME -->
+  <section id="home" class="screen active">
+    <div id="homeInner">
+      <div id="clockBox">
+        <div id="time"></div>
+        <div id="date"></div>
+        <div id="wxNow" class="hidden"></div>
+      </div>
+      <div id="quick">
+        <button class="qbtn focusable" data-key="q-studio" data-tip="Wallpaper Studio"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg></button>
+        <button class="qbtn focusable" data-key="q-look" data-tip="Appearance"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/><circle cx="17" cy="11" r="1.2"/></svg></button>
+        <button class="qbtn focusable" data-key="q-weather" data-tip="Weather"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-8 5.5 5.5 0 0 1 10.6 1.5A3.3 3.3 0 0 1 17 18z"/></svg></button>
+        <button class="qbtn focusable" data-key="q-settings" data-tip="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+      <div id="hero">
+        <div class="eyebrow" id="heroEyebrow">Good evening</div>
+        <h1 id="heroTitle">What are we watching tonight?</h1>
+      </div>
+      <div id="tiles"></div>
+      <div id="preview"></div>
+      <div id="tip"></div>
+    </div>
+  </section>
+
+  <!-- APPEARANCE: a live builder; every change shows on the home screen behind it -->
+  <aside id="look" class="hidden">
+    <div class="sheetHead">
+      <div class="eyebrow">Appearance</div>
+      <h2>Make it yours</h2>
+    </div>
+    <div id="lookRows"></div>
+    <div class="sheetFoot">Left and right change a setting. Changes save as you go.</div>
+  </aside>
+
+  <!-- CHOOSE APPS -->
+  <section id="apps" class="screen">
+    <div class="panel glassPanel">
+      <div class="panelHead">
+        <div class="eyebrow">Home screen</div>
+        <h2>Choose your apps</h2>
+        <p class="lede" id="appsLede">Select an app to add it or take it off. They show up in the order you pick them.</p>
+      </div>
+      <div id="appGrid"></div>
+    </div>
+  </section>
+
+  <!-- DESIGNS -->
+  <section id="designs" class="screen">
+    <div class="panel glassPanel">
+      <div class="panelHead">
+        <div class="eyebrow">Appearance</div>
+        <h2>Pick a design</h2>
+        <p class="lede">Each one is a starting point. You can still change any part of it in Appearance.</p>
+      </div>
+      <div id="designGrid"></div>
+    </div>
+  </section>
+
+  <!-- WALLPAPER STUDIO: free, offline, made right here -->
+  <section id="studio" class="screen">
+    <div class="panel glassPanel wide">
+      <div class="panelHead row">
+        <div>
+          <div class="eyebrow">Wallpaper Studio</div>
+          <h2>Design your own wallpaper</h2>
+        </div>
+        <div class="poweredBy"><span class="freeTile">FREE</span>Made on this TV. No account, no internet.</div>
+      </div>
+      <div class="studioGrid">
+        <div class="studioLeft">
+          <div class="previewFrame"><canvas id="studioCanvas" width="960" height="540"></canvas><div class="previewName" id="studioName"></div></div>
+          <div class="btnRow studioBtns">
+            <button class="btn primary focusable" id="stUse">Use as background</button>
+            <button class="btn neutral focusable" id="stShuffle">Shuffle</button>
+            <button class="btn neutral focusable" id="stSurprise">Surprise me</button>
+            <button class="btn neutral focusable" id="stSave">Save</button>
+          </div>
+        </div>
+        <div class="studioRight" id="studioRows"></div>
+      </div>
+      <div class="sectionTitle" id="wallsTitle">Your wallpapers</div>
+      <div class="rail" id="walls"></div>
+    </div>
+  </section>
+
+  <!-- ALL WALLPAPERS -->
+  <section id="gallery" class="screen">
+    <div class="panel glassPanel">
+      <div class="panelHead"><div class="eyebrow">Wallpaper Studio</div><h2>Everything you've made</h2></div>
+      <div class="libGrid" id="libGrid"></div>
+    </div>
+  </section>
+
+  <!-- WEATHER -->
+  <section id="weather" class="screen">
+    <div class="panel glassPanel">
+      <div class="panelHead row">
+        <div><div class="eyebrow" id="wxCity">Weather</div><h2 id="wxHeadline">Weather</h2></div>
+        <div class="poweredBy">Forecast by Open-Meteo &middot; free, no key</div>
+      </div>
+      <div id="wxBody"></div>
+    </div>
+  </section>
+
+  <!-- PHONE REMOTE -->
+  <section id="phone" class="screen">
+    <div class="panel glassPanel center">
+      <div class="eyebrow">Phone remote</div>
+      <h2>Scan with your phone camera</h2>
+      <canvas class="qr big" data-size="330"></canvas>
+      <div class="url" id="remoteUrl"></div>
+      <p class="lede">Steer the TV, switch designs and make wallpapers from your phone. It needs to be on the same Wi-Fi.</p>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="screen">
+    <div class="panel glassPanel narrow">
+      <div class="panelHead"><div class="eyebrow">Settings</div><h2>Your TV, your rules</h2></div>
+      <div id="settingsRows"></div>
+      <div id="cityBox" class="hidden">
+        <label class="fieldLabel" for="cityInput">Your city, for the weather</label>
+        <input id="cityInput" class="focusable" autocomplete="off" placeholder="Type a city, then press OK">
+        <div class="chips" id="cityResults"></div>
+      </div>
+      <div class="hint" id="settingsMsg"></div>
+    </div>
+  </section>
+
+  <!-- VIEWER: a wallpaper full screen -->
+  <section id="viewer" class="screen">
+    <img id="viewerImg" alt="">
+    <div id="viewerOverlay">
+      <div class="eyebrow">Wallpaper</div>
+      <h2 id="viewerTitle"></h2>
+      <div class="btnRow">
+        <button class="btn primary focusable" id="vUse">Use as background</button>
+        <button class="btn neutral focusable" id="vEdit">Edit in Studio</button>
+        <button class="btn neutral focusable" id="vDelete">Delete</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BACK + HOME: on every screen except home -->
+  <nav id="nav">
+    <button class="nbtn focusable" data-key="nav-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <button class="nbtn focusable" data-key="nav-home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h4.5v-6h3v6H18V9.5"/></svg>Home</button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <!-- CONFIRM -->
+  <div id="confirm" class="hidden">
+    <div class="confirmBox">
+      <h3 id="confirmText"></h3>
+      <div class="btnRow">
+        <button class="btn neutral focusable" id="confirmNo">Keep it</button>
+        <button class="btn danger focusable" id="confirmYes">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREENSAVER: the card drifts so nothing burns into OLED screens -->
+  <div id="saver" class="hidden">
+    <img id="saverImg" alt="">
+    <div id="saverCard">
+      <div class="saverClock" id="saverClock"></div>
+      <div class="saverDate" id="saverDate"></div>
+      <div class="saverWx" id="saverWx"></div>
+    </div>
+  </div>
+
+  <div id="dimmer"></div>
+</div>
+<script src="../vendor/qrcode.js"></script>
+<script src="designs.js"></script>
+<script src="studio.js"></script>
+<script src="weather.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

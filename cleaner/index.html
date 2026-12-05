@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My-Brand-TV · TV Cleaner</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("../tv/fonts/InterVariable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+  :root {
+    --bg: #0b0c10; --card: rgba(255,255,255,.055); --card-2: rgba(255,255,255,.09); --edge: rgba(255,255,255,.1);
+    --text: #f4f5f7; --text-2: rgba(244,245,247,.7); --text-3: rgba(244,245,247,.48);
+    --accent: #8b7bff; --accent-2: #ff7eb6; --ok: #3ddc84; --warn: #ffb547; --danger: #ff6b5e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Inter", -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1;
+    background: radial-gradient(60vw 40vw at 10% -10%, rgba(139,123,255,.22), transparent 60%), radial-gradient(50vw 40vw at 100% 0%, rgba(255,126,182,.14), transparent 60%); }
+  button, input, select { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 36px 28px 80px; }
+  header.top { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+  .logo { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: flex; align-items: center; justify-content: center; }
+  .logo svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: -.4px; }
+  .sub { color: var(--text-2); margin: 0; }
+  .badge { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--edge); font-size: 13.5px; color: var(--text-2); }
+  .badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .badge.bad i { background: var(--danger); }
+  .steps { display: flex; gap: 8px; margin: 0 0 22px; padding: 6px; border-radius: 16px; background: var(--card); border: 1px solid var(--edge); width: max-content; }
+  .steps button { border: 0; background: transparent; padding: 10px 18px; border-radius: 11px; font-weight: 600; color: var(--text-2); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .steps button b { width: 22px; height: 22px; border-radius: 50%; background: var(--card-2); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .steps button.on { background: #fff; color: #111; }
+  .steps button.on b { background: #111; color: #fff; }
+  .steps button:disabled { opacity: .4; cursor: default; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 22px; padding: 26px 28px; margin-bottom: 18px; }
+  .card h2 { font-size: 20px; margin: 0 0 6px; letter-spacing: -.2px; }
+  .card p { color: var(--text-2); margin: 0 0 14px; }
+  .warn { border-color: rgba(255,181,71,.35); background: rgba(255,181,71,.07); }
+  .warn h2 { color: var(--warn); }
+  ol.howto { margin: 6px 0 0; padding-left: 20px; color: var(--text-2); }
+  ol.howto li { margin: 4px 0; }
+  ol.howto b { color: var(--text); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input[type=text] { background: rgba(0,0,0,.35); border: 1px solid var(--edge); border-radius: 12px; padding: 12px 14px; min-width: 260px; outline: none; }
+  input[type=text]:focus { border-color: var(--accent); }
+  .btn { border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 650; cursor: pointer; background: var(--card-2); transition: transform .1s ease, background .15s ease; }
+  .btn:hover { background: rgba(255,255,255,.16); }
+  .btn:active { transform: scale(.98); }
+  .btn.primary { background: #fff; color: #111; }
+  .btn.primary:hover { background: #e9e9ef; }
+  .btn.grad { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+  .btn.danger { color: var(--danger); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .msg { margin-top: 12px; color: var(--text-2); min-height: 22px; white-space: pre-wrap; }
+  .msg.err { color: var(--danger); }
+  .msg.ok { color: var(--ok); }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--text-2); font-weight: 600; }
+  .devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 8px; }
+  .dev { border: 1px solid var(--edge); border-radius: 16px; padding: 16px 18px; background: rgba(0,0,0,.2); display: flex; align-items: center; gap: 14px; }
+  .dev .tv { width: 42px; height: 42px; border-radius: 12px; background: var(--card-2); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .dev .tv svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.8; }
+  .dev b { display: block; }
+  .dev span { color: var(--text-3); font-size: 13px; }
+  .dev .btn { margin-left: auto; }
+  .dev.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .fact { background: rgba(0,0,0,.22); border-radius: 14px; padding: 14px 16px; }
+  .fact span { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-3); font-weight: 700; }
+  .fact b { font-size: 18px; }
+  .meter { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); margin-top: 8px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--ok), #8fe9b5); }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 14px; }
+  .filters button { border: 1px solid var(--edge); background: transparent; border-radius: 999px; padding: 7px 14px; cursor: pointer; color: var(--text-2); font-weight: 600; font-size: 13.5px; }
+  .filters button.on { background: #fff; color: #111; border-color: #fff; }
+  .pk { width: 100%; border-collapse: collapse; }
+  .pk td { padding: 10px 8px; border-top: 1px solid rgba(255,255,255,.06); vertical-align: middle; }
+  .pk tr:hover td { background: rgba(255,255,255,.03); }
+  .pk td.cb { width: 34px; }
+  .pk code { font: 13px/1.3 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--text); }
+  .pk .note { color: var(--text-3); font-size: 13px; }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .8px; white-space: nowrap; }
+  .t-safe { background: rgba(61,220,132,.15); color: var(--ok); }
+  .t-review { background: rgba(255,181,71,.15); color: var(--warn); }
+  .t-keep { background: rgba(139,123,255,.18); color: #b9afff; }
+  .t-yours { background: rgba(110,231,255,.14); color: #8fe8ff; }
+  .t-never { background: rgba(255,107,94,.14); color: var(--danger); }
+  .state { font-size: 12.5px; color: var(--text-3); }
+  .state.off { color: var(--danger); }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+  .sticky { position: sticky; bottom: 16px; display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 18px; margin-top: 16px;
+    background: rgba(20,20,26,.85); border: 1px solid var(--edge); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+  .sticky .grow { flex: 1; color: var(--text-2); }
+  .progress { height: 10px; border-radius: 5px; background: rgba(255,255,255,.08); overflow: hidden; margin: 10px 0; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s ease; }
+  pre.log { background: rgba(0,0,0,.4); border-radius: 12px; padding: 14px; max-height: 260px; overflow: auto; font: 12.5px/1.5 ui-monospace, Consolas, monospace; color: var(--text-2); margin: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .seg { display: inline-flex; padding: 4px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid var(--edge); gap: 4px; }
+  .seg button { border: 0; background: transparent; padding: 8px 14px; border-radius: 9px; cursor: pointer; font-weight: 600; color: var(--text-2); }
+  .seg button.on { background: #fff; color: #111; }
+  .bk { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.06); }
+  .bk:first-child { border-top: 0; }
+  .bk .grow { flex: 1; }
+  .bk span { color: var(--text-3); font-size: 13px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  .modal .box { background: #16171d; border: 1px solid var(--edge); border-radius: 22px; padding: 28px; max-width: 560px; width: 100%; box-shadow: 0 40px 100px rgba(0,0,0,.5); }
+  .modal h3 { margin: 0 0 10px; font-size: 21px; }
+  .modal p { color: var(--text-2); }
+  .empty { color: var(--text-3); padding: 10px 0; }
+  a { color: #b9afff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8M9.5 9.5l5 3-5 3z"/></svg></div>
+    <div><h1>TV Cleaner</h1><p class="sub">Make an Android TV or Google TV fast and ad-free. Nothing is uninstalled, and everything can be undone.</p></div>
+    <div class="badge" id="adbBadge"><i></i><span id="adbText">Checking adb…</span></div>
+  </header>
+
+  <div class="steps" id="steps">
+    <button data-step="connect" class="on"><b>1</b>Connect</button>
+    <button data-step="clean" disabled><b>2</b>Clean up</button>
+    <button data-step="speed" disabled><b>3</b>Speed &amp; home</button>
+    <button data-step="undo"><b>4</b>Undo</button>
+  </div>
+
+  <!-- 1. CONNECT -->
+  <section data-pane="connect">
+    <div class="card warn">
+      <h2>Before you start</h2>
+      <p style="margin:0">This turns off system apps on your TV. It asks before every change, keeps a backup, and the <b>Undo</b> tab turns everything back on.
+        A few TVs have gotten stuck at the logo after aggressive clean-ups, so it never touches what the TV needs to start. On Google TV it always leaves Google TV's own home screen on. You use it at your own risk.</p>
+    </div>
+    <div class="card">
+      <h2>Turn on developer mode on the TV</h2>
+      <ol class="howto">
+        <li>On the TV: <b>Settings → System (or Device Preferences) → About</b>, then press OK on <b>Build</b> 7 times.</li>
+        <li>Go back to <b>Developer options</b> and turn on <b>USB debugging</b> (and <b>Network debugging</b> if you see it).</li>
+        <li>Find the TV's IP address under <b>Settings → Network</b>. This computer and the TV must be on the same Wi-Fi.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Connect to the TV</h2>
+      <p>Type the TV's IP address. The TV will ask <i>"Allow USB debugging?"</i>. Tick <b>Always allow</b> and press <b>Allow</b>.</p>
+      <div class="row">
+        <input type="text" id="ip" placeholder="192.168.1.50" autocomplete="off">
+        <button class="btn primary" id="connectBtn">Connect</button>
+        <button class="btn" id="refreshBtn">Refresh list</button>
+      </div>
+      <details>
+        <summary>Newer Google TV / Chromecast? Use "Wireless debugging" pairing</summary>
+        <p style="margin-top:10px">On the TV: Developer options → <b>Wireless debugging</b> → <b>Pair device with pairing code</b>. Type the IP:port and the 6-digit code shown there, then connect with the other IP:port shown on the Wireless debugging screen.</p>
+        <div class="row">
+          <input type="text" id="pairHost" placeholder="192.168.1.50:37123" autocomplete="off">
+          <input type="text" id="pairCode" placeholder="6-digit code" autocomplete="off" style="min-width:140px">
+          <button class="btn" id="pairBtn">Pair</button>
+        </div>
+      </details>
+      <div class="msg" id="connectMsg"></div>
+    </div>
+    <div class="card">
+      <h2>Your TVs</h2>
+      <div class="devices" id="devices"><div class="empty">No TV connected yet.</div></div>
+    </div>
+  </section>
+
+  <!-- 2. CLEAN -->
+  <section data-pane="clean" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><h2 id="devTitle">Your TV</h2><p id="devSub" style="margin:0"></p></div>
+        <button class="btn" id="rescanBtn">Scan again</button>
+      </div>
+      <div class="facts" id="facts" style="margin-top:16px"></div>
+    </div>
+    <div class="card">
+      <h2>Every app on the TV</h2>
+      <p>Apps marked <span class="tag t-safe">safe</span> are pre-selected: ads, sponsored rows, store demos and tracking. Check the rest yourself. <span class="tag t-never">never</span> apps are locked because the TV needs them.</p>
+      <div class="filters" id="filters"></div>
+      <table class="pk"><tbody id="pkgs"><tr><td class="empty">Scanning…</td></tr></tbody></table>
+      <div class="sticky">
+        <div class="grow" id="selCount">0 apps selected</div>
+        <button class="btn" id="selSafe">Select all safe</button>
+        <button class="btn" id="selNone">Clear</button>
+        <button class="btn grad" id="applyBtn">Turn off selected</button>
+      </div>
+    </div>
+    <div class="card hidden" id="runCard">
+      <h2 id="runTitle">Working…</h2>
+      <div class="progress"><i id="runBar"></i></div>
+      <pre class="log" id="runLog"></pre>
+      <div class="msg" id="runMsg"></div>
+    </div>
+  </section>
+
+  <!-- 3. SPEED -->
+  <section data-pane="speed" class="hidden">
+    <div class="grid2">
+      <div class="card">
+        <h2>Snappier menus</h2>
+        <p>Animations make old TVs feel slow. Turn them off or make them twice as fast.</p>
+        <div class="seg" id="animSeg"><button data-v="0">Off</button><button data-v="0.5" class="on">Fast</button><button data-v="1">Normal</button></div>
+        <h2 style="margin-top:22px">Sleep when idle</h2>
+        <p>Saves power and protects the screen.</p>
+        <div class="seg" id="sleepSeg"><button data-v="">Don't change</button><button data-v="5">5 min</button><button data-v="15" class="on">15 min</button><button data-v="60">1 hour</button></div>
+        <div style="margin-top:20px"><button class="btn primary" id="tweakBtn">Apply</button></div>
+        <div class="msg" id="tweakMsg"></div>
+      </div>
+      <div class="card">
+        <h2>My-Brand-TV home screen</h2>
+        <p>Install the My-Brand-TV app on the TV and make it the home screen: your apps, your wallpapers, the weather and a clock. No ads.</p>
+        <p id="apkNote" class="state"></p>
+        <button class="btn grad" id="launcherBtn">Install on the TV</button>
+        <div class="msg" id="launcherMsg"></div>
+        <h2 style="margin-top:22px">When you're done</h2>
+        <p style="margin:0">Turn <b>USB debugging</b> and <b>Network/Wireless debugging</b> off again in Developer options. Left on, other devices on your network can ask to control the TV. Turn it back on only to undo or update.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. UNDO -->
+  <section data-pane="undo" class="hidden">
+    <div class="card">
+      <h2>Backups</h2>
+      <p>Every change saved a backup first. Restore one to turn those apps back on and put the settings back. The TV must be connected.</p>
+      <div id="backups"><div class="empty">No backups yet.</div></div>
+      <div class="msg" id="undoMsg"></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal hidden" id="modal"><div class="box">
+  <h3 id="modalTitle"></h3><p id="modalText"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="modalNo">Cancel</button><button class="btn grad" id="modalYes">Go ahead</button></div>
+</div></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var each = function (l, f) { Array.prototype.forEach.call(l, f); };
+  var serial = null, scan = null, chosen = {}, filter = "all", busy = false;
+
+  function api(path, body) {
+    var opt = body ? { method: "POST", headers: { "Content-Type": "application/json", "X-MBTV": "1" }, body: JSON.stringify(body) } : {};
+    return fetch(path, opt).then(function (r) { return r.json(); });
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function msg(el, text, kind) { el.textContent = text || ""; el.className = "msg" + (kind ? " " + kind : ""); }
+  function ask(title, text, yes) {
+    $("modalTitle").textContent = title; $("modalText").innerHTML = text; $("modal").classList.remove("hidden");
+    $("modalYes").onclick = function () { $("modal").classList.add("hidden"); yes(); };
+    $("modalNo").onclick = function () { $("modal").classList.add("hidden"); };
+  }
+
+  // ---------------------------------------------------------------- steps
+  function go(step) {
+    each(document.querySelectorAll("#steps button"), function (b) { b.classList.toggle("on", b.getAttribute("data-step") === step); });
+    each(document.querySelectorAll("section[data-pane]"), function (s) { s.classList.toggle("hidden", s.getAttribute("data-pane") !== step); });
+    if (step === "undo") loadBackups();
+    window.scrollTo(0, 0);
+  }
+  each(document.querySelectorAll("#steps button"), function (b) { b.onclick = function () { go(b.getAttribute("data-step")); }; });
+  function unlock() { each(document.querySelectorAll("#steps button"), function (b) { b.disabled = false; }); }
+
+  // ---------------------------------------------------------------- connect
+  var apkBuilt = false;
+  function refresh() {
+    return api("/api/cleaner/status").then(function (s) {
+      $("adbBadge").classList.toggle("bad", !s.adb);
+      $("adbText").textContent = s.adb ? "adb ready" : "adb not found";
+      apkBuilt = !!s.apk;
+      if (!s.adb) { $("devices").innerHTML = '<div class="empty">' + esc(s.hint) + ' <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">Get platform-tools</a></div>'; return; }
+      var list = s.devices || [];
+      if (!list.length) { $("devices").innerHTML = '<div class="empty">No TV connected yet.</div>'; return; }
+      $("devices").innerHTML = list.map(function (d, i) {
+        var ready = d.state === "device";
+        return '<div class="dev' + (d.serial === serial ? " sel" : "") + '"><div class="tv"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg></div>' +
+          '<div><b>' + esc(d.model || d.device || "Android TV") + '</b><span>' + esc(d.serial) + ' · ' + (ready ? "ready" : d.state === "unauthorized" ? "press Allow on the TV" : esc(d.state)) + '</span></div>' +
+          '<button class="btn ' + (ready ? "primary" : "") + '" data-i="' + i + '"' + (ready ? "" : " disabled") + '>Use this TV</button></div>';
+      }).join("");
+      each($("devices").querySelectorAll("button[data-i]"), function (b) { b.onclick = function () { pick(list[Number(b.getAttribute("data-i"))].serial); }; });
+    }).catch(function () { $("adbText").textContent = "Server not reachable"; $("adbBadge").classList.add("bad"); });
+  }
+  $("refreshBtn").onclick = refresh;
+  $("connectBtn").onclick = function () {
+    var ip = $("ip").value.trim();
+    if (!ip) return msg($("connectMsg"), "Type the TV's IP address first.", "err");
+    msg($("connectMsg"), "Connecting… look at the TV and press Allow if it asks.");
+    api("/api/cleaner/connect", { host: ip }).then(function (r) {
+      msg($("connectMsg"), r.error || r.message, r.ok ? "ok" : "err");
+      setTimeout(refresh, 600); setTimeout(refresh, 4000);
+    });
+  };
+  $("ip").addEventListener("keydown", function (e) { if (e.key === "Enter") $("connectBtn").click(); });
+  $("pairBtn").onclick = function () {
+    msg($("connectMsg"), "Pairing…");
+    api("/api/cleaner/pair", { host: $("pairHost").value.trim(), code: $("pairCode").value.trim() }).then(function (r) {
+      msg($("connectMsg"), r.error || r.message, r.ok ? "ok" : "err");
+    });
+  };
+
+  function pick(s) {
+    serial = s; unlock(); go("clean"); refresh();
+    $("devTitle").textContent = "Reading the TV…"; $("devSub").textContent = s; $("facts").innerHTML = "";
+    api("/api/cleaner/info?serial=" + encodeURIComponent(s)).then(function (inf) {
+      if (!inf.ok) { $("devTitle").textContent = "Can't read this TV"; $("devSub").textContent = inf.error; return; }
+      $("devTitle").textContent = (inf.brand ? inf.brand + " " : "") + inf.model;
+      $("devSub").textContent = "Android " + inf.android + (inf.google_tv ? " · Google TV" : " · Android TV") + " · " + s;
+      var m = inf.memory, pct = m ? Math.round(100 * m.free_mb / m.total_mb) : 0;
+      $("facts").innerHTML =
+        fact("Free memory", m ? m.free_mb + " MB of " + m.total_mb + " MB" : "?", m ? '<div class="meter"><i style="width:' + pct + '%"></i></div>' : "") +
+        fact("Home screen", (inf.home || "?").split("/")[0].split(".").slice(-2).join(".")) +
+        fact("Animations", inf.animations.window_animation_scale === "null" || !inf.animations.window_animation_scale ? "Normal" : inf.animations.window_animation_scale + "×") +
+        fact("Type", inf.google_tv ? "Google TV" : "Android TV");
+    });
+    doScan();
+  }
+  function fact(k, v, extra) { return '<div class="fact"><span>' + esc(k) + '</span><b>' + esc(v) + '</b>' + (extra || "") + '</div>'; }
+
+  // ---------------------------------------------------------------- scan + choose
+  function doScan() {
+    $("pkgs").innerHTML = '<tr><td class="empty">Scanning every app on the TV… this takes a few seconds.</td></tr>';
+    api("/api/cleaner/scan?serial=" + encodeURIComponent(serial)).then(function (r) {
+      if (!r.ok) { $("pkgs").innerHTML = '<tr><td class="empty" style="color:var(--danger)">' + esc(r.error) + '</td></tr>'; return; }
+      scan = r; chosen = {};
+      r.packages.forEach(function (p) { if (p.verdict === "safe" && p.enabled) chosen[p.pkg] = true; });
+      renderPkgs();
+    });
+  }
+  $("rescanBtn").onclick = doScan;
+  var LABEL = { all: "All", safe: "Safe to turn off", review: "Check these", keep: "Features", yours: "Your apps", never: "The TV needs these", off: "Already off" };
+  function renderPkgs() {
+    var counts = { all: 0, safe: 0, review: 0, keep: 0, yours: 0, never: 0, off: 0 };
+    scan.packages.forEach(function (p) { counts.all++; counts[p.verdict]++; if (!p.enabled) counts.off++; });
+    $("filters").innerHTML = Object.keys(LABEL).map(function (k) {
+      return '<button data-f="' + k + '" class="' + (filter === k ? "on" : "") + '">' + LABEL[k] + " · " + counts[k] + "</button>";
+    }).join("");
+    each($("filters").children, function (b) { b.onclick = function () { filter = b.getAttribute("data-f"); renderPkgs(); }; });
+    var rows = scan.packages.filter(function (p) { return filter === "all" || (filter === "off" ? !p.enabled : p.verdict === filter); });
+    $("pkgs").innerHTML = rows.length ? rows.map(function (p) {
+      var locked = p.verdict === "never" || !p.enabled;
+      return '<tr><td class="cb"><input type="checkbox" data-p="' + esc(p.pkg) + '"' + (chosen[p.pkg] ? " checked" : "") + (locked ? " disabled" : "") + '></td>' +
+        '<td><code>' + esc(p.pkg) + '</code><div class="note">' + esc(p.note) + '</div></td>' +
+        '<td><span class="tag t-' + p.verdict + '">' + p.verdict + '</span></td>' +
+        '<td class="state' + (p.enabled ? "" : " off") + '">' + (p.enabled ? "on" : "off") + '</td></tr>';
+    }).join("") : '<tr><td class="empty">Nothing here.</td></tr>';
+    each($("pkgs").querySelectorAll("input[type=checkbox]"), function (c) {
+      c.onchange = function () { if (c.checked) chosen[c.getAttribute("data-p")] = true; else delete chosen[c.getAttribute("data-p")]; count(); };
+    });
+    count();
+    if (!scan.wifi_checked) msg($("runMsg"), "");
+  }
+  function count() {
+    var n = Object.keys(chosen).length;
+    $("selCount").textContent = n + (n === 1 ? " app selected" : " apps selected") + (scan && !scan.wifi_checked ? " · couldn't check saved Wi-Fi, so be careful with vendor apps" : "");
+    $("applyBtn").disabled = !n || busy;
+  }
+  $("selSafe").onclick = function () { scan.packages.forEach(function (p) { if (p.verdict === "safe" && p.enabled) chosen[p.pkg] = true; }); renderPkgs(); };
+  $("selNone").onclick = function () { chosen = {}; renderPkgs(); };
+  $("applyBtn").onclick = function () {
+    var list = Object.keys(chosen), risky = list.filter(function (p) { var x = scan.packages.filter(function (q) { return q.pkg === p; })[0]; return x && x.verdict !== "safe"; });
+    ask("Turn off " + list.length + " apps?", "They are turned off, not deleted. A backup is saved first, and <b>Undo</b> turns them back on." +
+      (risky.length ? "<br><br><b style='color:var(--warn)'>" + risky.length + " of them are not marked safe.</b> Only go ahead if you're sure you don't use them." : "") +
+      "<br><br>Don't restart or unplug the TV until it's done.", function () { run("/api/cleaner/disable", { serial: serial, packages: list }, "Turning apps off"); });
+  };
+
+  // ---------------------------------------------------------------- jobs
+  function run(path, body, title) {
+    busy = true; count();
+    $("runCard").classList.remove("hidden"); $("runTitle").textContent = title + "…"; $("runLog").textContent = ""; $("runBar").style.width = "0"; msg($("runMsg"), "");
+    $("runCard").scrollIntoView({ behavior: "smooth" });
+    api(path, body).then(function (r) {
+      if (!r.ok) { busy = false; count(); $("runTitle").textContent = "Didn't start"; return msg($("runMsg"), r.error, "err"); }
+      poll(r.job);
+    });
+  }
+  function poll(id) {
+    api("/api/cleaner/job?id=" + id).then(function (j) {
+      $("runLog").textContent = (j.log || []).join("\n"); $("runLog").scrollTop = 1e9;
+      $("runBar").style.width = (j.total ? Math.round(100 * j.done / j.total) : 0) + "%";
+      if (!j.finished) return setTimeout(function () { poll(id); }, 500);
+      busy = false; count();
+      if (j.error) { $("runTitle").textContent = "Stopped"; return msg($("runMsg"), j.error + " Nothing else was changed.", "err"); }
+      $("runTitle").textContent = "Done";
+      var r = j.result || {}, t = "";
+      if (j.kind === "disable") {
+        t = r.changed + " apps turned off. Backup: " + r.backup + ".";
+        if (r.memory_before && r.memory_after) t += "\nFree memory: " + r.memory_before.free_mb + " MB → " + r.memory_after.free_mb + " MB. A restart frees even more.";
+        t += "\nRestart the TV once and check it starts normally.";
+        doScan();
+      } else t = r.restored + " apps turned back on. Restart the TV once.";
+      msg($("runMsg"), t, "ok");
+    });
+  }
+
+  // ---------------------------------------------------------------- speed + launcher
+  function seg(id) { each($(id).children, function (b) { b.onclick = function () { each($(id).children, function (x) { x.classList.toggle("on", x === b); }); }; }); }
+  seg("animSeg"); seg("sleepSeg");
+  function segVal(id) { var b = $(id).querySelector(".on"); return b ? b.getAttribute("data-v") : null; }
+  $("tweakBtn").onclick = function () {
+    var sl = segVal("sleepSeg");
+    msg($("tweakMsg"), "Applying…");
+    api("/api/cleaner/tweak", { serial: serial, animations: segVal("animSeg"), sleep: sl ? Number(sl) : null }).then(function (r) {
+      msg($("tweakMsg"), r.ok ? "Done. The old values are in backup " + r.backup + "." : (r.error || "Some settings didn't apply."), r.ok ? "ok" : "err");
+    });
+  };
+  $("launcherBtn").onclick = function () {
+    if (!apkBuilt) return msg($("launcherMsg"), "The Android app isn't built yet. On this computer run:  python android/build_apk.py", "err");
+    ask("Install My-Brand-TV on the TV?", "It installs the app and asks Android to make it the home screen. Undo puts the old home screen back.", function () {
+      msg($("launcherMsg"), "Installing… if the TV shows Play Protect, allow it on the TV.");
+      api("/api/cleaner/launcher", { serial: serial }).then(function (r) { msg($("launcherMsg"), r.error || r.message, r.ok ? "ok" : "err"); });
+    });
+  };
+
+  // ---------------------------------------------------------------- undo
+  function loadBackups() {
+    api("/api/cleaner/backups").then(function (r) {
+      var list = r.backups || [];
+      $("apkNote").textContent = "";
+      if (!list.length) { $("backups").innerHTML = '<div class="empty">No backups yet. They appear here after the first change.</div>'; return; }
+      $("backups").innerHTML = list.map(function (b, i) {
+        var what = [];
+        if (b.packages.length) what.push(b.packages.length + " apps turned off");
+        if (Object.keys(b.settings || {}).length) what.push(Object.keys(b.settings).length + " settings changed");
+        if (b.home_before && !b.packages.length && !Object.keys(b.settings || {}).length) what.push("home screen changed");
+        return '<div class="bk"><div class="grow"><b>' + esc((b.device.brand || "") + " " + (b.device.model || "TV")) + '</b> · ' + new Date(b.created * 1000).toLocaleString() +
+          '<br><span>' + esc(what.join(", ") || "no changes") + (b.restored ? " · restored " + new Date(b.restored * 1000).toLocaleString() : "") + '</span></div>' +
+          '<button class="btn" data-i="' + i + '">' + (b.restored ? "Restore again" : "Restore") + '</button></div>';
+      }).join("");
+      each($("backups").querySelectorAll("button"), function (btn) {
+        btn.onclick = function () {
+          var b = list[Number(btn.getAttribute("data-i"))];
+          ask("Restore this backup?", "Turns " + b.packages.length + " apps back on and puts changed settings back.", function () {
+            go("clean");
+            run("/api/cleaner/restore", { backup: b.id, serial: serial }, "Restoring");
+          });
+        };
+      });
+    });
+  }
+
+  refresh();
+  setInterval(function () { if (!serial) refresh(); }, 5000);
+})();
+</script>
+</body>
+</html>

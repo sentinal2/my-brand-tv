@@ -1,0 +1,18 @@
+MY-BRAND-TV
+Your TV, your home screen. Free, no ads, no accounts.
+
+1. Start it
+   Windows: double-click run-windows.bat (needs Python 3 from python.org).
+   Mac:     double-click run-mac.command (if your Mac blocks it, right-click it and choose Open).
+
+2. Put it on your TV
+   - HDMI: plug the computer into the TV, it opens http://localhost:4940, press F11.
+   - Smart TV browser: open http://<this computer's IP>:4940 on the TV.
+   - Android TV / Google TV app: see README.md, "Putting it on your TV".
+
+3. Extras
+   - Phone remote: Settings > Connect your phone, scan the QR code.
+   - Make a wallpaper: the sparkle button on the home screen.
+   - Clean up a slow Android TV: open http://localhost:4940/cleaner/ on this computer.
+
+Remote keys on a computer: arrow keys, Enter, Esc. Press S for the screensaver.
