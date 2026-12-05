@@ -184,9 +184,8 @@
   <button data-pane="look"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg>Look</button>
   <button data-pane="studio"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg>Studio</button>
 </nav>
+<script src="../tv/lang/languages.js"></script>
 <script src="../tv/i18n.js"></script>
-<script src="../tv/strings.js"></script>
-<script src="strings.js"></script>
 <script src="../tv/designs.js"></script>
 <script src="../tv/studio.js"></script>
 <script>
@@ -199,6 +198,7 @@
     hulu: "Hulu", spotify: "Spotify", paramountplus: "Paramount+", peacock: "Peacock", youtubetv: "YouTube TV", twitch: "Twitch", plex: "Plex",
     jellyfin: "Jellyfin", crunchyroll: "Crunchyroll", tubi: "Tubi", youtubemusic: "YouTube Music", applemusic: "Apple Music", stremio: "Stremio", vimeo: "Vimeo" };
   var I18N = window.MBTV_I18N, t = I18N.t;
+  I18N.from(["../tv/lang/"]);        // the TV's language files, which hold the remote's texts too
   var S = null, recipe = Studio.surprise();
 
   function api(path, body) {
@@ -377,8 +377,10 @@
   function setLang(l) {
     l = I18N.valid(l) ? l : "en";
     if (l === I18N.lang() && document.documentElement.getAttribute("dir")) return;
-    I18N.setLang(l, document.body);
-    document.title = t("My-Brand-TV Remote");
+    I18N.setLang(l, document.body).then(function () {
+      document.title = t("My-Brand-TV Remote");
+      if (S) renderLook();            // background names are built with t()
+    });
   }
   function offline() { $("conn").classList.add("off"); $("connText").textContent = "Can't reach the TV"; }
   function refresh() {

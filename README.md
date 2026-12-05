@@ -3,12 +3,12 @@
 **A calm, ad-free home screen for any TV, plus a one-click cleaner for slow Android TVs.**
 
 <p>
-  <a href="https://github.com/sentinal2/my-brand-tv/releases/latest"><img alt="release v1.6" src="https://img.shields.io/badge/release-v1.6-blue?logo=github&logoColor=white"></a>
+  <a href="https://github.com/sentinal2/my-brand-tv/releases/latest"><img alt="release v1.7" src="https://img.shields.io/badge/release-v1.7-blue?logo=github&logoColor=white"></a>
   <a href="#development"><img alt="tests 15 passing" src="https://img.shields.io/badge/tests-15%20passing-brightgreen"></a>
   <a href="LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-yellow"></a>
   <a href="#set-it-up-on-your-tv-step-by-step"><img alt="Android TV and Google TV" src="https://img.shields.io/badge/works%20on-Android%20TV%20%C2%B7%20Google%20TV-3DDC84?logo=android&logoColor=white"></a>
   <a href="#what-you-need-on-the-computer"><img alt="Python 3" src="https://img.shields.io/badge/python-3-3776AB?logo=python&logoColor=white"></a>
-  <a href="#what-you-get"><img alt="English, Hebrew, Arabic" src="https://img.shields.io/badge/languages-English%20%C2%B7%20Hebrew%20%C2%B7%20Arabic-8A2BE2"></a>
+  <a href="#what-you-get"><img alt="11 languages" src="https://img.shields.io/badge/languages-11-8A2BE2"></a>
   <a href="#privacy"><img alt="free, no ads, no account" src="https://img.shields.io/badge/free-no%20ads%20%C2%B7%20no%20account-FF69B4"></a>
 </p>
 
@@ -16,7 +16,7 @@
 
 My-Brand-TV replaces the cluttered, ad-filled home screen of an Android TV or Google TV with your own: just your apps, a photo or wallpaper you like, the time and the weather. It also comes with a **cleaner** that runs on your computer and makes a slow TV fast again by turning off the apps you don't use. Nothing is uninstalled, and everything can be undone.
 
-It's free, has no ads and no accounts, and works in **English, Hebrew and Arabic**.
+It's free, has no ads and no accounts, and works in **11 languages**: English, Hebrew, Arabic, Spanish, French, German, Portuguese, Italian, Russian, Turkish and Simplified Chinese.
 
 **[Download the latest release](https://github.com/sentinal2/my-brand-tv/releases/latest)**: the Android TV app (`MyBrandTV-x.y.apk`) and the source code.
 
@@ -59,10 +59,10 @@ The paid Higgsfield AI Studio is gone. In its place is **Wallpaper Studio**, a f
 - **Burn-in protection.** The home screen shifts a few pixels every 90 seconds.
 - **Dim at night.** The screen darkens after sunset at your city.
 - **Effects.** *Automatic* draws solid tints instead of live glass blur in the Android TV app, so every menu answers a key press in one frame (on a Mi TV: 20 to 50 ms instead of 100 to 350 ms). A computer browser keeps the glass. Pick *Glass blur* or *Fast* in Settings to choose yourself.
-- **Languages.** English, Hebrew (עברית) and Arabic (العربية), in Settings → Language. Hebrew and Arabic turn the whole screen right to left: the clock, tiles, menus and arrow keys are mirrored. The phone remote follows the language picked on the TV, and switches by itself when you change it there.
+- **Languages.** English, Hebrew, Arabic, Spanish, French, German, Portuguese, Italian, Russian, Turkish and Simplified Chinese, in Settings → Language. Each language is its own small file in `tv/lang/`, loaded only when it's picked, so more languages don't slow the TV down. Hebrew and Arabic were checked by a native speaker; the other translations haven't been yet, and corrections are welcome. Hebrew and Arabic turn the whole screen right to left: the clock, tiles, menus and arrow keys are mirrored. The phone remote follows the language picked on the TV, and switches by itself when you change it there.
 - **Phone remote.** Scan a QR code on the TV. Your phone gets a d-pad, shortcuts and app launching, can switch designs and backgrounds, and has a full wallpaper studio that sends straight to the TV.
 - **Your photos.** On the phone, open *Look* and tap **Add photos**. The phone shrinks each picture to TV size before sending it, which also removes location and camera data. You can keep up to 40 photos, and the screensaver slideshow uses them too. This works both with your computer and with the Android TV app.
-- **The cleaner** (on your computer, in English, Hebrew or Arabic). It connects to an Android TV or Google TV over Wi-Fi and sorts every app into five groups: `safe`, `review`, `keep`, `yours` and `never`. It turns off the ones you pick, speeds up animations, sets the sleep timer, installs the My-Brand-TV app, and undoes any change with one click.
+- **The cleaner** (on your computer, in the same 11 languages; it starts in your browser's language, and the globe menu at the top changes it). It connects to an Android TV or Google TV over Wi-Fi and sorts every app into five groups: `safe`, `review`, `keep`, `yours` and `never`. It turns off the ones you pick, speeds up animations, sets the sleep timer, installs the My-Brand-TV app, and undoes any change with one click.
 - **Android TV app.** The same home screen as a real launcher. It lists and opens the apps installed on the TV and handles the TV remote's Home and Back buttons. It also has:
   - a **phone remote** built in. The TV serves it itself, so the computer can stay off: Settings → Connect your phone.
   - quick buttons for **HDMI inputs** (one press lists HDMI 1, 2, 3…, OK switches), **Wi-Fi** (opens the TV's Wi-Fi settings) and the **TV's own settings**.
@@ -129,7 +129,7 @@ Open **3 Speed & home**.
 
 - **Snappier menus:** *Fast* makes the TV's animations twice as fast; *Off* turns them off.
 - **Sleep when idle:** turns the TV off after 5 minutes, 15 minutes or 1 hour of no use.
-- **My-Brand-TV language:** English, Hebrew or Arabic. The app opens in this language when you install it.
+- **My-Brand-TV language:** any of the 11 languages. It follows the cleaner's language until you pick one here. The app opens in this language when you install it.
 - **Home button:** *Only My-Brand-TV* makes My-Brand-TV the TV's only home screen, so the Home button and power-on open it. Only offered on classic Android TV, never on Google TV. Install My-Brand-TV first.
 
 Press **Install on the TV** on the right, then **Apply** on the left.
@@ -208,11 +208,13 @@ The phone remote speaks the language picked on the TV:
 | ![Phone remote in Hebrew](docs/screenshots/phone-remote-hebrew.jpg) | ![Look in Hebrew](docs/screenshots/phone-look-hebrew.jpg) | ![Phone remote in Arabic](docs/screenshots/phone-remote-arabic.jpg) | ![Studio in Arabic](docs/screenshots/phone-studio-arabic.jpg) |
 | **Remote**, Hebrew | **Look**, Hebrew | **Remote**, Arabic | **Studio**, Arabic |
 
-### The cleaner in Hebrew and Arabic
+### The cleaner in other languages
 
 | | |
 |---|---|
 | ![The cleaner in Hebrew](docs/screenshots/cleaner-hebrew.jpg) | ![The cleaner in Arabic](docs/screenshots/cleaner-arabic.jpg) |
+| ![The cleaner in Chinese](docs/screenshots/cleaner-chinese.jpg) | ![Settings in Chinese](docs/screenshots/tv-settings-chinese.jpg) |
+| **The cleaner in Chinese.** | **My-Brand-TV settings in Chinese.** |
 
 ## The cleaner's safety rules
 
@@ -244,8 +246,8 @@ These are enforced by the server, not only by the page:
 ```
 server.py            stdlib HTTP server: prefs, live updates for the TV + phone, cleaner API
 cleaner.py           ADB logic: scan, verdicts, disable with backup, restore, tweaks, launcher install
-tv/                  the TV screen (index.html, app.js, app.css, studio.js, weather.js, designs.js, i18n.js, strings.js)
-remote/              the phone remote (index.html, strings.js)
+tv/                  the TV screen (index.html, app.js, app.css, studio.js, weather.js, designs.js, i18n.js) and tv/lang/ (one file per language, languages.js lists them)
+remote/              the phone remote (its texts are in tv/lang/)
 cleaner/             the cleaner page (PC only)
 android/             the Android TV launcher (WebView + bridge) and build_apk.py (no Gradle)
 tests/               cleaner tests against a fake TV, photo upload tests

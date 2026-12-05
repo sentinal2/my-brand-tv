@@ -180,7 +180,8 @@ public class MainActivity extends Activity {
 
     private void readLang(Intent intent) {
         String l = intent == null ? null : intent.getStringExtra("lang");
-        if ("en".equals(l) || "he".equals(l) || "ar".equals(l)) pendingLang = l;
+        // only the shape of a language code here; the page checks it against its own list (tv/lang/languages.js)
+        if (l != null && l.matches("[a-z]{2,3}")) pendingLang = l;
     }
 
     private class Bridge {

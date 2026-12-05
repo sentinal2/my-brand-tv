@@ -53,7 +53,7 @@ CHOICES = {
     "tiles": ("glass", "brand", "frost", "dark", "clear"), "labels": ("both", "logo", "name"),
     "logo": ("white", "brand"), "font": ("modern", "elegant", "rounded", "grotesk"), "clock": ("show", "hide"),
     "units": ("c", "f"), "hours": ("auto", "12", "24"), "weather": ("show", "hide"),
-    "saver": ("clock", "photos", "off"), "burnin": ("on", "off"), "dim": ("auto", "off"), "effects": ("auto", "fast", "glass"), "lang": ("en", "he", "ar"),
+    "saver": ("clock", "photos", "off"), "burnin": ("on", "off"), "dim": ("auto", "off"), "effects": ("auto", "fast", "glass"), "lang": cleaner.TV_LANGS,
 }
 ID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,120}$")
 

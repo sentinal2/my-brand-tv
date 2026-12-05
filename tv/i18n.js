@@ -1,32 +1,36 @@
-/* My-Brand-TV languages: English, Hebrew and Arabic, shared by the TV page and the installer page.
-   The English text is the key, so a text with no translation simply stays in English. Pages translate their
-   fixed text automatically: text nodes and a few attributes as written, and elements marked data-i18n as a
-   whole, for sentences with bold words inside (data-i18n="name" names the key; empty, the inner HTML is the key). Text built from values goes
-   through t() with {placeholders}. Hebrew and Arabic turn the document right to left. */
+/* My-Brand-TV languages, shared by the TV page, the phone remote and the cleaner page. The list of languages is
+   tv/lang/languages.js (load it first). Each language has its own file, loaded only when that language is picked,
+   so more languages cost nothing until they're used. The English text is the key, so a text with no translation
+   simply stays in English. Pages translate their fixed text automatically: text nodes and a few attributes as
+   written, and elements marked data-i18n as a whole, for sentences with bold words inside (data-i18n="name" names
+   the key; empty, the inner HTML is the key). Text built from values goes through t() with {placeholders}. */
 (function (root) {
   "use strict";
-  var LANGS = [["en", "English"], ["he", "עברית"], ["ar", "العربية"]];
-  var DICT = { he: {}, ar: {} };
+  var LIST = root.MBTV_LANGS || [{ code: "en", name: "English", rtl: false, locale: "" }];
+  var BY = {};
+  LIST.forEach(function (l) { BY[l.code] = l; });
+  var LANGS = LIST.map(function (l) { return [l.code, l.name]; });
+  var DICT = {};                      // code -> { English: translation }, filled by the language files
   var ATTRS = ["placeholder", "data-tip", "title", "aria-label"];
   var SKIP = "[data-i18n],[data-i18n-skip],script,style,code,pre,textarea";
-  var lang = "en";
+  var lang = "en", wanted = "en", folders = [], loading = {};
 
   function key(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
-  function add(dict) {
-    for (var l in dict) {
-      if (!DICT[l]) continue;
-      for (var k in dict[l]) DICT[l][key(k)] = dict[l][k];
-    }
+  // a language file calls this: MBTV_I18N.add("fr", { "English": "Français", ... })
+  function add(code, dict) {
+    if (!BY[code] || code === "en") return;
+    var d = DICT[code] || (DICT[code] = {});
+    for (var k in dict) d[key(k)] = dict[k];
   }
-  function lookup(k) { return lang !== "en" && DICT[lang][k] || null; }
+  function lookup(k) { return lang !== "en" && DICT[lang] && DICT[lang][k] || null; }
   function t(s, vars) {
     var r = lookup(key(s)) || key(s);
     if (vars) r = r.replace(/\{(\w+)\}/g, function (m, n) { return n in vars ? String(vars[n]) : m; });
     return r;
   }
-  function rtl() { return lang === "he" || lang === "ar"; }
-  // for toLocale*String: Hebrew; Arabic with the 0-9 digits the clock font draws; English as the device has it
-  function locale() { return lang === "he" ? "he-IL" : lang === "ar" ? "ar-u-nu-latn" : []; }
+  function rtl() { return !!(BY[lang] && BY[lang].rtl); }
+  // for toLocale*String; English as the device has it
+  function locale() { return BY[lang] && BY[lang].locale || []; }
 
   // ---- automatic translation of a page's own text. Each node remembers its English (__en) and what was
   // written last (__tr): when the page writes new text, that becomes the new English.
@@ -81,15 +85,37 @@
       });
     }).observe(rootEl, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
-  function valid(l) { return l === "en" || !!DICT[l]; }
+
+  // ---- loading a language's files: the page says which folders hold them (from("lang/") on the TV page)
+  function from(list) { folders = [].concat(list); }
+  function script(src) {
+    if (loading[src]) return loading[src];
+    return (loading[src] = new Promise(function (done) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.onload = function () { done(true); };
+      s.onerror = function () { delete loading[src]; done(false); };   // stays in English; a later pick tries again
+      document.head.appendChild(s);
+    }));
+  }
+  function valid(l) { return !!BY[l]; }
+  // switches the page to a language once its files are in; resolves with the language in use.
+  // A pick made while an earlier one is still loading wins.
   function setLang(l, rootEl) {
-    lang = valid(l) ? l : "en";
-    var de = document.documentElement;
-    de.lang = lang;
-    de.dir = rtl() ? "rtl" : "ltr";
-    translate(rootEl || document.body);
+    wanted = valid(l) ? l : "en";
+    var mine = wanted;
+    var ready = mine === "en" ? Promise.resolve() : Promise.all(folders.map(function (f) { return script(f + mine + ".js"); }));
+    return ready.then(function () {
+      if (mine !== wanted) return lang;
+      lang = mine;
+      var de = document.documentElement;
+      de.lang = lang;
+      de.dir = rtl() ? "rtl" : "ltr";
+      translate(rootEl || document.body);
+      return lang;
+    });
   }
 
-  root.MBTV_I18N = { LANGS: LANGS, add: add, t: t, setLang: setLang, valid: valid, translate: translate, observe: observe,
-                     rtl: rtl, locale: locale, lang: function () { return lang; } };
+  root.MBTV_I18N = { LANGS: LANGS, add: add, t: t, from: from, setLang: setLang, valid: valid, translate: translate,
+                     observe: observe, rtl: rtl, locale: locale, lang: function () { return lang; } };
 })(window);

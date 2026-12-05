@@ -542,7 +542,15 @@ def tweak(serial, anim=None, sleep_min=None):
         LOCK.release()
 
 
-TV_LANGS = ("en", "he", "ar")
+def _languages():
+    """The language codes My-Brand-TV speaks, from tv/lang/languages.js, the one list the pages read too."""
+    with open(os.path.join(ROOT, "tv", "lang", "languages.js"), encoding="utf-8") as f:
+        text = f.read()
+    start = text.index("window.MBTV_LANGS = ") + len("window.MBTV_LANGS = ")
+    return tuple(l["code"] for l in json.loads(text[start:text.rindex(";")]))
+
+
+TV_LANGS = _languages()
 
 
 def _open_in_language(serial, lang):
@@ -554,7 +562,7 @@ def _open_in_language(serial, lang):
 def set_tv_language(serial, lang):
     check_serial(serial)
     if lang not in TV_LANGS:
-        return {"ok": False, "error": "Pick English, Hebrew or Arabic."}
+        return {"ok": False, "error": "My-Brand-TV doesn't have that language."}
     _, enabled = shell(serial, "pm list packages -e " + LAUNCHER, 15)
     if ("package:" + LAUNCHER) not in enabled.split():
         return {"ok": False, "error": "Install My-Brand-TV on the TV first (the button above)."}
@@ -566,7 +574,7 @@ def set_tv_language(serial, lang):
 def install_launcher(serial, lang=None):
     check_serial(serial)
     if lang is not None and lang not in TV_LANGS:
-        return {"ok": False, "error": "Pick English, Hebrew or Arabic."}
+        return {"ok": False, "error": "My-Brand-TV doesn't have that language."}
     if not os.path.isfile(APK):
         return {"ok": False, "error": "Build the Android app first: python android/build_apk.py"}
     if not LOCK.acquire(blocking=False):

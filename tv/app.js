@@ -11,7 +11,8 @@
   var stage = $("stage");
   var BRIDGE = window.MBTV || null;           // Android TV app bridge, if any
   var ANDROID = !!BRIDGE;
-  var I18N = window.MBTV_I18N, t = I18N.t;     // languages: tv/i18n.js + tv/strings.js
+  var I18N = window.MBTV_I18N, t = I18N.t;     // languages: tv/i18n.js, the list in tv/lang/languages.js
+  I18N.from(["lang/"]);                         // tv/lang/<code>.js, loaded when that language is picked
   function rtl() { return I18N.rtl(); }
   // buttons that only mean something inside the Android TV app (they open the TV's own screens)
   if (!ANDROID) Array.prototype.forEach.call(document.querySelectorAll(".androidOnly"), function (el) { el.parentNode.removeChild(el); });
@@ -261,10 +262,13 @@
     keep.push("font-" + P.font, "tiles-" + P.tiles, "labels-" + P.labels, "logo-" + P.logo, "layout-" + P.layout, "clock-" + P.clock);
     stage.className = keep.join(" ");
     if (I18N.valid(P.lang) && P.lang !== I18N.lang()) {
-      I18N.setLang(P.lang, stage);
-      tick();
-      if (current() !== "home") renderScreen(current());
-      if (lookOpen) renderLook();
+      // the language's file loads first (a few ms from the app); then what was built in the old language is rebuilt
+      I18N.setLang(P.lang, stage).then(function () {
+        tick();
+        renderWeatherChip();
+        if (current() !== "home") renderScreen(current());
+        if (lookOpen) renderLook();
+      });
     }
     setBackground();
     renderWeatherChip();

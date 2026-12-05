@@ -108,8 +108,17 @@
   .modal p { color: var(--text-2); }
   .empty { color: var(--text-3); padding: 10px 0; }
   a { color: #b9afff; }
+  /* language drop-downs: the page's own (top) and the one for the TV (Speed & home) */
+  .pick { display: inline-flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid var(--edge); }
+  .pick svg { width: 18px; height: 18px; fill: none; stroke: var(--text-2); stroke-width: 1.8; stroke-linecap: round; flex: 0 0 auto; }
+  .pick select { appearance: none; -webkit-appearance: none; background: transparent; border: 0; outline: none; cursor: pointer; font-weight: 600;
+    padding: 10px 30px 10px 4px; min-width: 150px;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: right 14px center, right 9px center; background-size: 5px 5px; background-repeat: no-repeat; }
+  .pick select option { background: #16171d; color: var(--text); }
   .langs { margin: 0 0 14px; }
-  .langs button { min-width: 84px; }
+  [dir=rtl] .pick { padding: 0 14px 0 6px; }
+  [dir=rtl] .pick select { padding: 10px 4px 10px 30px; background-position: left 9px center, left 14px center; }
   /* Hebrew and Arabic: <html dir="rtl"> turns text and rows around; these fix the few physical sides */
   [dir=rtl] .badge, [dir=rtl] .dev .btn { margin-left: 0; margin-right: auto; }
   [dir=rtl] ol.howto { padding-left: 0; padding-right: 20px; }
@@ -125,7 +134,7 @@
     <div class="badge" id="adbBadge"><i></i><span id="adbText">Checking adb…</span></div>
   </header>
 
-  <div class="seg langs" id="uiLang" data-i18n-skip><button data-v="en">English</button><button data-v="he">עברית</button><button data-v="ar">العربية</button></div>
+  <label class="pick langs" data-i18n-skip><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select id="uiLang" aria-label="Language"></select></label>
 
   <div class="steps" id="steps">
     <button data-step="connect" class="on"><b>1</b>Connect</button>
@@ -215,7 +224,7 @@
         <div class="seg" id="sleepSeg"><button data-v="">Don't change</button><button data-v="5">5 min</button><button data-v="15" class="on">15 min</button><button data-v="60">1 hour</button></div>
         <h2 style="margin-top:22px">My-Brand-TV language</h2>
         <p>The language of My-Brand-TV on the TV. Installing uses it too, and it can be changed later in My-Brand-TV's settings.</p>
-        <div class="seg" id="tvLangSeg"><button data-v="">Don't change</button><button data-v="en" data-i18n-skip>English</button><button data-v="he" data-i18n-skip>עברית</button><button data-v="ar" data-i18n-skip>العربية</button></div>
+        <label class="pick"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg><select id="tvLang"><option value="">Don't change</option></select></label>
         <h2 style="margin-top:22px">Home button</h2>
         <p>Turn off Android TV's home screen so My-Brand-TV becomes the only home, including the Home button and power-on. Install My-Brand-TV first (on the right). Undo turns it back on.</p>
         <div class="seg" id="homeSeg"><button data-v="" class="on">Don't change</button><button data-v="only">Only My-Brand-TV</button></div>
@@ -250,8 +259,8 @@
   <div class="row" style="justify-content:flex-end"><button class="btn" id="modalNo">Cancel</button><button class="btn grad" id="modalYes">Go ahead</button></div>
 </div></div>
 
+<script src="../tv/lang/languages.js"></script>
 <script src="../tv/i18n.js"></script>
-<script src="strings.js"></script>
 <script>
 (function () {
   "use strict";
@@ -259,8 +268,9 @@
   var each = function (l, f) { Array.prototype.forEach.call(l, f); };
   var serial = null, scan = null, chosen = {}, filter = "all", busy = false;
   var I18N = window.MBTV_I18N, t = I18N.t;
+  I18N.from(["lang/"]);              // cleaner/lang/<code>.js, loaded when that language is picked
 
-  // ---------------------------------------------------------------- language: English, Hebrew, Arabic
+  // ---------------------------------------------------------------- language (the list is tv/lang/languages.js)
   // Messages from the TV side (cleaner.py) arrive in English; whole ones translate by text, these carry a value.
   var SRV = [
     [/^Backup saved: (.+)$/, "Backup saved: {0}"],
@@ -282,15 +292,31 @@
     return s;
   }
   var tvLangPicked = false;
+  // both drop-downs list every language by its own name, which is never translated
+  I18N.LANGS.forEach(function (l) {
+    [$("uiLang"), $("tvLang")].forEach(function (sel) {
+      var o = document.createElement("option");
+      o.value = l[0]; o.textContent = l[1]; o.setAttribute("data-i18n-skip", "");
+      sel.appendChild(o);
+    });
+  });
   function setUi(l) {
-    I18N.setLang(l, document.body);
-    try { localStorage.setItem("mbtv.installer.lang", I18N.lang()); } catch (e) {}
-    each($("uiLang").children, function (b) { b.classList.toggle("on", b.getAttribute("data-v") === I18N.lang()); });
-    // the TV gets the installer's language too, until a TV language is picked on purpose
-    if (!tvLangPicked) each($("tvLangSeg").children, function (b) { b.classList.toggle("on", b.getAttribute("data-v") === I18N.lang()); });
-    refresh();
-    if (scan) renderPkgs();
-    if (!$("backups").closest("section").classList.contains("hidden")) loadBackups();
+    $("uiLang").value = I18N.valid(l) ? l : "en";
+    return I18N.setLang(l, document.body).then(function (now) {
+      $("uiLang").value = now;
+      try { localStorage.setItem("mbtv.installer.lang", now); } catch (e) {}
+      // the TV gets the installer's language too, until a TV language is picked on purpose
+      if (!tvLangPicked) $("tvLang").value = now;
+      refresh();
+      if (scan) renderPkgs();
+      if (!$("backups").closest("section").classList.contains("hidden")) loadBackups();
+    });
+  }
+  // the browser's own language, when My-Brand-TV speaks it
+  function browserLang() {
+    var all = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < all.length; i++) { var c = String(all[i]).slice(0, 2).toLowerCase(); if (I18N.valid(c)) return c; }
+    return "en";
   }
 
   function api(path, body) {
@@ -448,16 +474,16 @@
 
   // ---------------------------------------------------------------- speed + launcher
   function seg(id) { each($(id).children, function (b) { b.onclick = function () { each($(id).children, function (x) { x.classList.toggle("on", x === b); }); }; }); }
-  seg("animSeg"); seg("sleepSeg"); seg("homeSeg"); seg("tvLangSeg");
-  each($("tvLangSeg").children, function (b) { b.addEventListener("click", function () { tvLangPicked = true; }); });
-  each($("uiLang").children, function (b) { b.onclick = function () { setUi(b.getAttribute("data-v")); }; });
-  var LANG_NAME = { en: "English", he: "עברית", ar: "العربية" };
+  seg("animSeg"); seg("sleepSeg"); seg("homeSeg");
+  $("tvLang").onchange = function () { tvLangPicked = true; };
+  $("uiLang").onchange = function () { setUi(this.value); };
+  function langName(code) { var l = I18N.LANGS.filter(function (x) { return x[0] === code; })[0]; return l ? l[1] : code; }
   function tvLangText(r, lang) {
-    return r.ok ? t("My-Brand-TV is now in {lang} on the TV.", { lang: LANG_NAME[lang] }) : srv(r.error);
+    return r.ok ? t("My-Brand-TV is now in {lang} on the TV.", { lang: langName(lang) }) : srv(r.error);
   }
   function segVal(id) { var b = $(id).querySelector(".on"); return b ? b.getAttribute("data-v") : null; }
   $("tweakBtn").onclick = function () {
-    var sl = segVal("sleepSeg"), onlyHome = segVal("homeSeg") === "only", lang = segVal("tvLangSeg");
+    var sl = segVal("sleepSeg"), onlyHome = segVal("homeSeg") === "only", lang = $("tvLang").value;
     function apply() {
       msg($("tweakMsg"), t("Applying…"));
       var text = "", good = true;
@@ -479,7 +505,7 @@
   };
   $("launcherBtn").onclick = function () {
     if (!apkBuilt) return msg($("launcherMsg"), t("The Android app isn't built yet. On this computer run:") + "  python android/build_apk.py", "err");
-    var lang = segVal("tvLangSeg");
+    var lang = $("tvLang").value;
     ask(t("Install My-Brand-TV on the TV?"), t("It installs the app and asks Android to make it the home screen. Undo puts the old home screen back."), function () {
       msg($("launcherMsg"), t("Installing… if the TV shows Play Protect, allow it on the TV."));
       api("/api/cleaner/launcher", { serial: serial, lang: lang || null }).then(function (r) {
@@ -520,7 +546,7 @@
   I18N.observe(document.body);
   var saved = null;
   try { saved = localStorage.getItem("mbtv.installer.lang"); } catch (e) {}
-  setUi(saved || ((navigator.language || "").slice(0, 2) === "he" ? "he" : (navigator.language || "").slice(0, 2) === "ar" ? "ar" : "en"));
+  setUi(I18N.valid(saved) ? saved : browserLang());
   setInterval(function () { if (!serial) refresh(); }, 5000);
 })();
 </script>
