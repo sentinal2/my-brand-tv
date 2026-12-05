@@ -216,11 +216,17 @@
       var wp = wallpaperById(bg.id);
       if (wp) return Studio.url(wp.r, w || 1920, h || 1080);
     }
-    return "backgrounds/" + (bg && bg.type === "preset" ? bg.id : "misty-coast") + ".jpg";
+    return window.MBTV_photoPath(photoKnown(bg) ? bg : null, false);
   }
-  function bgThumb(bg) { return bg.type === "gen" ? bgSrc(bg, 320, 180) : bgSrc(bg); }
+  // a photo sent from the phone counts only while it's still in the list (it may have been deleted)
+  function photoKnown(bg) {
+    if (!bg || bg.type !== "photo") return !!bg && bg.type === "preset";
+    return (P && P.photos || []).some(function (p) { return p.id === bg.id; });
+  }
+  function bgThumb(bg) { return bg.type === "gen" ? bgSrc(bg, 320, 180) : window.MBTV_photoPath(photoKnown(bg) ? bg : null, true); }
   function bgOptions() {
-    var list = PRESETS.map(function (p) { return { key: "preset:" + p[0], name: p[1], bg: { type: "preset", id: p[0] } }; });
+    var list = (P.photos || []).map(function (p) { return { key: "photo:" + p.id, name: p.name, bg: { type: "photo", id: p.id } }; });
+    PRESETS.forEach(function (p) { list.push({ key: "preset:" + p[0], name: p[1], bg: { type: "preset", id: p[0] } }); });
     BUILTIN.concat(P.wallpapers).forEach(function (w) { list.push({ key: "gen:" + w.id, name: w.name, bg: { type: "gen", id: w.id } }); });
     return list;
   }
@@ -828,6 +834,7 @@
   function saverPics() {
     var pics = BUILTIN.concat(P.wallpapers).map(function (w) { return { type: "gen", id: w.id }; });
     PRESETS.forEach(function (p) { pics.push({ type: "preset", id: p[0] }); });
+    (P.photos || []).forEach(function (p) { pics.push({ type: "photo", id: p.id }); });
     return pics;
   }
   function showSaver() {

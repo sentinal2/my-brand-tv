@@ -2,8 +2,21 @@
 window.MBTV_PRESETS = [
   ["misty-coast", "Misty coast"], ["quiet-cove", "Quiet cove"], ["forest-mist", "Forest mist"],
   ["mountain-valley", "Mountain valley"], ["desert-dunes", "Desert dunes"], ["blue-peaks", "Blue peaks"],
-  ["city-dusk", "City at dusk"], ["golden-hour", "Golden hour"]
+  ["city-dusk", "City at dusk"], ["golden-hour", "Golden hour"],
+  // Nature photos from Unsplash (free to use under the Unsplash License). Photographers are credited in README.md.
+  ["alpine-lake", "Alpine lake"], ["golden-larches", "Golden larches"], ["lavender-fields", "Lavender fields"],
+  ["northern-lights", "Northern lights"], ["ocean-sunset", "Ocean sunset"], ["rice-terraces", "Rice terraces"],
+  ["river-canyon", "River canyon"], ["snowy-summit", "Snowy summit"], ["starry-peaks", "Starry peaks"],
+  ["tropical-lagoon", "Tropical lagoon"], ["waterfall-pool", "Waterfall pool"], ["wildflower-meadow", "Wildflower meadow"]
 ];
+
+// Where a photo background lives, relative to tv/. The phone remote uses the same answer with "../tv/" in front.
+// type "preset": a photo that comes with the app. type "photo": one the person sent from their phone (server only).
+window.MBTV_photoPath = function (bg, thumb) {
+  if (bg && bg.type === "photo") return "../photos/" + bg.id + (thumb ? "-t" : "") + ".jpg";
+  var id = bg && bg.type === "preset" ? bg.id : "misty-coast";
+  return "backgrounds/" + (thumb ? "thumbs/" : "") + id + ".jpg";
+};
 
 // Wallpapers that come with the app. They are recipes for Wallpaper Studio, painted on the TV itself.
 window.MBTV_BUILTIN = [

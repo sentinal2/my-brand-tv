@@ -8,7 +8,7 @@ Run:  python server.py   (Windows: py server.py)
 
 Plain Python 3, no packages to install. Nothing here talks to any paid service.
 """
-import json, os, re, socket, threading
+import base64, json, os, re, secrets, socket, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 import mimetypes
@@ -21,6 +21,12 @@ DATA = os.path.join(ROOT, "data")
 PREFS = os.path.join(DATA, "prefs.json")
 MAX_BODY = 512 * 1024
 MAX_WALLPAPERS = 80
+PHOTOS = os.path.join(DATA, "photos")   # photos sent from the phone, re-encoded there (no GPS or camera data)
+MAX_PHOTOS = 40
+MAX_PHOTO_BYTES = 4 * 1024 * 1024
+MAX_THUMB_BYTES = 300 * 1024
+MAX_PHOTO_BODY = 6 * 1024 * 1024       # base64 of one photo and its thumbnail
+PHOTO_ID_RE = re.compile(r"^[0-9a-f]{16}$")
 
 LOCK = threading.RLock()
 COND = threading.Condition(LOCK)   # wakes the TV's long-poll the moment something changes
@@ -37,6 +43,7 @@ DEFAULT_PREFS = {
     "layout": "grid", "tiles": "glass", "labels": "both", "logo": "white", "font": "modern", "clock": "show",
     "apps": ["netflix", "youtube", "primevideo", "disneyplus", "appletv", "hbomax", "hulu", "spotify", "plex"],
     "wallpapers": [],                 # [{id, name, r: recipe}] made in Wallpaper Studio
+    "photos": [],                     # [{id, name}] sent from the phone; only /api/photo changes this
     "city": None,                     # {name, country, lat, lon} for the weather
     "units": "c", "hours": "auto", "weather": "show",
     "saver": "clock", "saverMin": 5, "burnin": "on", "dim": "auto",
@@ -71,7 +78,11 @@ def valid(k, v):
     if k == "saverMin":
         return isinstance(v, int) and 1 <= v <= 60
     if k == "bg":
-        return isinstance(v, dict) and v.get("type") in ("preset", "gen") and isinstance(v.get("id"), str) and bool(ID_RE.match(v["id"]))
+        if not (isinstance(v, dict) and isinstance(v.get("id"), str) and ID_RE.match(v["id"])):
+            return False
+        if v.get("type") == "photo":
+            return any(ph["id"] == v["id"] for ph in prefs()["photos"])
+        return v.get("type") in ("preset", "gen")
     if k == "apps":
         return isinstance(v, list) and len(v) <= 30 and all(isinstance(a, str) and ID_RE.match(a) for a in v)
     if k == "city":
@@ -87,12 +98,14 @@ def valid_wallpaper(w):
             and len(json.dumps(w)) < 600)
 
 
-def save_prefs(changes):
+def save_prefs(changes, internal=None):
+    """Store well-formed changes. `internal` holds keys only this server sets (the photo list)."""
     with LOCK:
         p = prefs()
         for k, v in (changes or {}).items():
-            if k in DEFAULT_PREFS and valid(k, v):
+            if k in DEFAULT_PREFS and k != "photos" and valid(k, v):
                 p[k] = v
+        p.update(internal or {})
         os.makedirs(DATA, exist_ok=True)
         tmp = PREFS + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
@@ -120,6 +133,61 @@ def wallpaper_op(d):
                 change["bg"] = DEFAULT_PREFS["bg"]
             return save_prefs(change)
     return None
+
+
+def _jpeg(b64, limit):
+    """Decode one base64 JPEG from the phone. Anything else is refused."""
+    if not isinstance(b64, str) or len(b64) > limit * 4 // 3 + 8:
+        return None
+    try:
+        raw = base64.b64decode(b64, validate=True)
+    except Exception:
+        return None
+    return raw if 0 < len(raw) <= limit and raw[:3] == b"\xff\xd8\xff" else None
+
+
+def photo_file(pid, thumb=False):
+    return os.path.join(PHOTOS, pid + ("-t" if thumb else "") + ".jpg")
+
+
+def photo_op(d):
+    """Add or delete one photo sent from the phone. Returns (prefs, error)."""
+    with LOCK:
+        p = prefs()
+        photos = p["photos"]
+        if d.get("action") == "add":
+            if len(photos) >= MAX_PHOTOS:
+                return None, "You have %d photos already. Delete one on the phone first." % MAX_PHOTOS
+            full, thumb = _jpeg(d.get("full"), MAX_PHOTO_BYTES), _jpeg(d.get("thumb"), MAX_THUMB_BYTES)
+            if not full or not thumb:
+                return None, "That picture couldn't be read. Try another one."
+            name = re.sub(r"[\x00-\x1f\x7f]", "", str(d.get("name") or "")).strip()[:60] or "My photo"
+            pid = secrets.token_hex(8)
+            os.makedirs(PHOTOS, exist_ok=True)
+            for path, data in ((photo_file(pid), full), (photo_file(pid, True), thumb)):
+                with open(path + ".tmp", "wb") as f:
+                    f.write(data)
+                os.replace(path + ".tmp", path)
+            photos = [{"id": pid, "name": name}] + photos
+            changes = {"bg": {"type": "photo", "id": pid}} if d.get("use") else {}
+            # the list is written first so the new photo is valid as a background in the same save
+            save_prefs({}, {"photos": photos})
+            return save_prefs(changes), None
+        if d.get("action") == "delete" and isinstance(d.get("id"), str) and PHOTO_ID_RE.match(d["id"]):
+            pid = d["id"]
+            if not any(ph["id"] == pid for ph in photos):
+                return None, "That photo is already gone."
+            internal = {"photos": [ph for ph in photos if ph["id"] != pid]}
+            if p["bg"] == {"type": "photo", "id": pid}:
+                internal["bg"] = DEFAULT_PREFS["bg"]
+            out = save_prefs({}, internal)
+            for path in (photo_file(pid), photo_file(pid, True)):
+                try:
+                    os.remove(path)
+                except FileNotFoundError:
+                    pass
+            return out, None
+    return None, "Bad request."
 
 
 def bump():
@@ -172,9 +240,12 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-    def read_json(self):
-        n = int(self.headers.get("Content-Length") or 0)
-        if n > MAX_BODY:
+    def read_json(self, limit=MAX_BODY):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return None
+        if n < 0 or n > limit:
             return None
         try:
             d = json.loads(self.rfile.read(n) or b"{}")
@@ -195,6 +266,7 @@ class Handler(BaseHTTPRequestHandler):
         size = os.path.getsize(path)
         self.send_response(200)
         self.send_header("Content-Type", ctype)
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(size))
         self.send_header("Cache-Control", "no-cache" if path.endswith((".html", ".js", ".css")) else "max-age=86400")
         self.end_headers()
@@ -264,13 +336,16 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as e:
                 return self.send_json({"ok": False, "error": str(e)})
             return self.send_error(404)
+        m = re.match(r"^/photos/([0-9a-f]{16})(-t)?\.jpg$", p)
+        if m:
+            return self.send_file(photo_file(m.group(1), bool(m.group(2))))
         if p.startswith(("/tv/", "/remote/", "/vendor/", "/cleaner/")):
             return self.static(p.lstrip("/"))
         self.send_error(404)
 
     def do_POST(self):
         p = urlparse(self.path).path
-        d = self.read_json()
+        d = self.read_json(MAX_PHOTO_BODY if p == "/api/photo" else MAX_BODY)
         if d is None:
             return self.send_json({"ok": False, "error": "Too big."}, 413)
         if p == "/api/remote":
@@ -282,6 +357,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True})
         if p == "/api/prefs":
             return self.send_json({"ok": True, "prefs": save_prefs(d)})
+        if p == "/api/photo":
+            r, err = photo_op(d)
+            return self.send_json({"ok": r is not None, "error": err, "prefs": r or prefs()})
         if p == "/api/wallpaper":
             r = wallpaper_op(d)
             return self.send_json({"ok": r is not None, "prefs": r or prefs()})

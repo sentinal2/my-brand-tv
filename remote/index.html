@@ -70,6 +70,13 @@
   .bgcard { border: 0; padding: 0; border-radius: 14px; aspect-ratio: 16 / 9; background: rgba(255,255,255,.1) center/cover; position: relative; overflow: hidden; }
   .bgcard span { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 7px; font-size: 12.5px; font-weight: 600; text-align: left; background: linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,0)); }
   .bgcard.on { box-shadow: 0 0 0 3px #fff; }
+  .bgcard .del { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0;
+    background: rgba(0,0,0,.6); color: #fff; font-size: 18px; line-height: 30px; text-align: center; }
+  .addcard { border-radius: 14px; aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; font-size: 14px; font-weight: 600; cursor: pointer; border-style: dashed; }
+  .addcard svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+  .addcard:active { background: var(--glass-2); }
+  .addcard input { display: none; }
   /* studio */
   .easel { width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.45); background: #000; }
   .easel canvas { width: 100%; height: 100%; display: block; }
@@ -137,6 +144,12 @@
     <p class="lede">Tap a design or a background. The TV changes right away.</p>
     <div class="section">Design</div>
     <div class="rail" id="designs"></div>
+    <div class="section">Your photos</div>
+    <div class="bggrid" id="photos">
+      <label class="addcard glass"><input type="file" id="photoInput" accept="image/*" multiple>
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add photos</label>
+    </div>
+    <div class="msg" id="photoMsg"></div>
     <div class="section">Background</div>
     <div class="bggrid" id="bgs"></div>
   </section>
@@ -191,7 +204,8 @@
       var wp = walls().filter(function (x) { return x.id === bg.id; })[0];
       if (wp) return Studio.url(wp.r, w || 320, h || 180);
     }
-    return "../tv/backgrounds/" + (bg && bg.type === "preset" ? bg.id : "misty-coast") + ".jpg";
+    var known = bg && (bg.type === "preset" || (S && S.prefs.photos || []).some(function (p) { return p.id === bg.id; }));
+    return "../tv/" + window.MBTV_photoPath(known ? bg : null, true);
   }
 
   // ---- tabs
@@ -243,7 +257,74 @@
     each($("bgs").children, function (el) {
       el.onclick = function () { buzz(); api("/api/prefs", { bg: bgs[Number(el.getAttribute("data-i"))].bg }).then(refresh); };
     });
+    renderPhotos();
   }
+
+  // ---- your photos: shrunk on the phone (which also drops location and camera data), then sent to the TV
+  function renderPhotos() {
+    var box = $("photos"), add = box.firstElementChild;
+    while (box.lastElementChild !== add) box.removeChild(box.lastElementChild);
+    (S.prefs.photos || []).forEach(function (ph) {
+      var bg = { type: "photo", id: ph.id }, el = document.createElement("button");
+      el.className = "bgcard" + (same(bg, S.prefs.bg) ? " on" : "");
+      el.style.backgroundImage = "url('" + bgUrl(bg) + "')";
+      el.innerHTML = '<span>' + esc(ph.name) + '</span><b class="del" aria-label="Delete">×</b>';
+      el.onclick = function (e) {
+        buzz();
+        if (e.target.className === "del") {
+          if (!confirm("Delete “" + ph.name + "” from the TV?")) return;
+          return api("/api/photo", { action: "delete", id: ph.id }).then(refresh);
+        }
+        api("/api/prefs", { bg: bg }).then(refresh);
+      };
+      box.appendChild(el);
+    });
+  }
+  function draw(img, w, h, cover) {
+    var c = document.createElement("canvas"), sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+    c.width = w; c.height = h;
+    if (cover) {                       // crop to 16:9 from the middle
+      var r = Math.max(w / sw, h / sh);
+      sx = (sw - w / r) / 2; sy = (sh - h / r) / 2; sw = w / r; sh = h / r;
+    }
+    var g = c.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    return c.toDataURL("image/jpeg", cover ? 0.78 : 0.86).split(",")[1];
+  }
+  function prepare(file) {
+    return new Promise(function (ok, fail) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, Math.max(1920 / w, 1080 / h));
+        ok({ full: draw(img, Math.round(w * s), Math.round(h * s), false), thumb: draw(img, 480, 270, true) });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); fail(new Error("unreadable")); };
+      img.src = url;
+    });
+  }
+  $("photoInput").onchange = function () {
+    var files = Array.prototype.slice.call(this.files || []), done = 0, failed = 0, msg = $("photoMsg");
+    this.value = "";
+    if (!files.length) return;
+    function next(i) {
+      if (i >= files.length) {
+        msg.textContent = done ? (done === 1 ? "Your photo is on the TV." : done + " photos added. The first one is on the TV.") : "";
+        if (failed) msg.textContent += (done ? " " : "") + failed + " couldn't be added.";
+        return refresh();
+      }
+      msg.textContent = "Sending " + (i + 1) + " of " + files.length + "…";
+      var name = files[i].name.replace(/\.[^.]+$/, "").slice(0, 60);
+      return prepare(files[i]).then(function (d) {
+        return api("/api/photo", { action: "add", name: name, full: d.full, thumb: d.thumb, use: done === 0 });
+      }).then(function (r) {
+        if (r && r.ok) done++; else { failed++; if (r && r.error) msg.textContent = r.error; }
+      }, function () { failed++; }).then(function () { return next(i + 1); });
+    }
+    buzz();
+    next(0);
+  };
 
   // ---- studio tab
   function chips(box, list, cur, fn, sw) {

@@ -17,13 +17,14 @@ The paid Higgsfield AI Studio is gone. In its place is **Wallpaper Studio**, a f
 
 ## What you get
 
-- **Home screen.** Your apps on glass tiles over a photo or one of your own wallpapers. There are 8 designs and 7 layouts (Grid, App icons, Spotlight, Mosaic, Sidebar, Dock and Minimal), plus tile, label, logo, font and clock options. Every change shows live.
+- **Home screen.** Your apps on glass tiles over one of 20 photos (12 of them nature scenes), one of your own photos, or a wallpaper you made. There are 8 designs and 7 layouts (Grid, App icons, Spotlight, Mosaic, Sidebar, Dock and Minimal), plus tile, label, logo, font and clock options. Every change shows live.
 - **Wallpaper Studio** (free and offline). It has 10 styles (Silk, Aurora, Peaks, Waves, Dunes, Nebula, Bokeh, Prism, Retro and Orbs) and 16 color palettes, with light, detail and film-grain controls and endless variations. Each wallpaper is stored as a small recipe, so saving one takes a few bytes and nothing is uploaded.
 - **Weather.** The current conditions sit under the clock, and a full screen shows the next 12 hours and the next 6 days. Data comes from [Open-Meteo](https://open-meteo.com): free, with no key and no account.
 - **Screensaver.** Choose a clock with the weather, or a wallpaper slideshow with a slow zoom. The card drifts every minute so nothing burns into an OLED screen.
 - **Burn-in protection.** The home screen shifts a few pixels every 90 seconds.
 - **Dim at night.** The screen darkens after sunset at your city.
 - **Phone remote.** Scan a QR code on the TV. Your phone gets a d-pad, shortcuts and app launching, can switch designs and backgrounds, and has a full wallpaper studio that sends straight to the TV.
+- **Your photos.** On the phone, open *Look* and tap **Add photos**. The phone shrinks each picture to TV size before sending it, which also removes location and camera data. You can keep up to 40 photos, and the screensaver slideshow uses them too. This works when the TV screen is served by your computer; the Android TV app doesn't have it yet.
 - **TV Cleaner** (on your computer). It connects to an Android TV or Google TV over Wi-Fi and sorts every app into five groups: `safe`, `review`, `keep`, `yours` and `never`. It turns off the ones you pick, speeds up animations, sets the sleep timer, installs the My-Brand-TV launcher, and undoes any change with one click.
 - **Android TV app.** The same home screen as a real launcher. It lists and opens the apps installed on the TV, and handles the TV remote's Home and Back buttons.
 
@@ -86,7 +87,7 @@ The safety rules are enforced by the server, not only by the page:
 
 - Nothing is uploaded. Wallpapers are drawn on your device.
 - The only outside requests are the weather (Open-Meteo, sending your city's coordinates) and the optional web fonts.
-- Settings live in `data/prefs.json` on your computer, or on the TV in the Android app.
+- Settings live in `data/prefs.json` on your computer, or on the TV in the Android app. Photos you send from your phone are stored in `data/photos/` on your computer and nowhere else.
 
 ## Project layout
 
@@ -97,7 +98,7 @@ tv/                  the TV screen (index.html, app.js, app.css, studio.js, weat
 remote/              the phone remote
 cleaner/             the TV Cleaner page (PC only)
 android/             the Android TV launcher (WebView + bridge) and build_apk.py (no Gradle)
-tests/               cleaner tests against a fake TV
+tests/               cleaner tests against a fake TV, photo upload tests
 ```
 
 ## Development
@@ -112,3 +113,19 @@ py -m unittest discover -s tests
 - [Inter](https://rsms.me/inter/) font, under the SIL Open Font License (`tv/fonts/OFL.txt`).
 - Streaming service logos are trademarks of their owners. They are used only to label the apps on your own TV.
 - Weather from [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
+- Nature photos from [Unsplash](https://unsplash.com), free to use under the [Unsplash License](https://unsplash.com/license). Thank you to the photographers:
+
+  | Photo | Photographer |
+  |---|---|
+  | Alpine lake | [@vradenburg](https://unsplash.com/@vradenburg) |
+  | Golden larches | [@fedechanw](https://unsplash.com/@fedechanw) |
+  | Lavender fields | [@ettocl](https://unsplash.com/@ettocl) |
+  | Northern lights | [@vingtcent](https://unsplash.com/@vingtcent) |
+  | Ocean sunset | [@sgabriel](https://unsplash.com/@sgabriel) |
+  | Rice terraces | [@danny_pham93](https://unsplash.com/@danny_pham93) |
+  | River canyon | [@ongerek](https://unsplash.com/@ongerek) |
+  | Snowy summit | [@sepoys](https://unsplash.com/@sepoys) |
+  | Starry peaks | [@vorosbenisop](https://unsplash.com/@vorosbenisop) |
+  | Tropical lagoon | [@d1280](https://unsplash.com/@d1280) |
+  | Waterfall pool | [@jeffreyp](https://unsplash.com/@jeffreyp) |
+  | Wildflower meadow | [@danielpintilei](https://unsplash.com/@danielpintilei) |
