@@ -11,6 +11,11 @@
   var stage = $("stage");
   var BRIDGE = window.MBTV || null;           // Android TV app bridge, if any
   var ANDROID = !!BRIDGE;
+  // buttons that only mean something inside the Android TV app (they open the TV's own screens)
+  if (!ANDROID) Array.prototype.forEach.call(document.querySelectorAll(".androidOnly"), function (el) { el.parentNode.removeChild(el); });
+  function openTvSettings() {
+    if (!BRIDGE.openSettings()) toast("This TV's settings couldn't be opened. Use the settings button on your TV remote.");
+  }
 
   // ---------------------------------------------------------------- catalog
 
@@ -474,6 +479,7 @@
     bind("q-look", openLook);
     bind("q-weather", function () { open("weather"); });
     bind("q-settings", function () { open("settings"); });
+    bind("q-tvset", openTvSettings);
     var ids = P.apps.filter(function (id) { return appFor(id); });
     var cols = ids.length <= 9 ? 3 : ids.length <= 12 ? 4 : 5;
     var h = new Date().getHours();
@@ -775,9 +781,9 @@
       html += '<button class="lrow action focusable" data-key="set-phone"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Connect your phone</button>';
       bind("set-phone", function () { open("phone"); });
     } else {
-      html += '<button class="lrow action focusable" data-key="set-tv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>TV settings</button>';
+      html += '<button class="lrow action focusable" data-key="set-tv"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg>TV settings (Wi-Fi, picture, sound)</button>';
       html += '<button class="lrow action focusable" data-key="set-inputs"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4M7 14h2"/></svg>Inputs (HDMI)</button>';
-      bind("set-tv", function () { BRIDGE.openSettings(); });
+      bind("set-tv", openTvSettings);
       bind("set-inputs", function () { if (!BRIDGE.openInputs()) toast("This TV doesn't have an inputs screen apps can open."); });
     }
     html += '<button class="lrow action focusable" data-key="set-saver">' + SPARK + 'Show the screensaver now</button>';

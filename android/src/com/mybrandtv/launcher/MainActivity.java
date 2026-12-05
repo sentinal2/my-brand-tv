@@ -145,13 +145,20 @@ public class MainActivity extends Activity {
             return true;
         }
 
+        /** Opens the TV's own settings (Wi-Fi, picture, sound, apps). False if this TV has no settings screen apps can open. */
         @JavascriptInterface
-        public void openSettings() {
+        public boolean openSettings() {
+            PackageManager pm = getPackageManager();
+            Intent i = new Intent(Settings.ACTION_SETTINGS);
+            if (pm.resolveActivity(i, 0) == null) i = pm.getLeanbackLaunchIntentForPackage("com.android.tv.settings");
+            if (i == null) return false;
+            final Intent go = i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             runOnUiThread(new Runnable() {
                 public void run() {
-                    try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
+                    try { startActivity(go); } catch (Exception ignored) { }
                 }
             });
+            return true;
         }
 
         @JavascriptInterface
