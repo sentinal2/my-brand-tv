@@ -47,6 +47,8 @@ final class RemoteServer {
     interface Page {
         /** Runs JavaScript in the TV page (on the UI thread). */
         void runJs(String js);
+        /** Brings the home screen back in front of whatever app is open. */
+        void toFront();
     }
 
     static final int FIRST_PORT = 4940;
@@ -288,6 +290,8 @@ final class RemoteServer {
                 remoteN++;
                 lock.notifyAll();
             }
+            // these show something on the home screen, so they must also leave an app the phone or the TV opened
+            if (cmd.equals("home") || cmd.equals("saver") || cmd.startsWith("open:") || cmd.startsWith("view:")) page.toFront();
             page.runJs("window.mbtvCommand && window.mbtvCommand(" + JSONObject.quote(cmd) + ")");
             json(out, new JSONObject().put("ok", true));
             return;

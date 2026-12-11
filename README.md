@@ -3,7 +3,7 @@
 <p align="center"><b>A calm, ad-free home screen for any TV, plus a one-click cleaner for slow Android TVs.</b></p>
 
 <p align="center">
-  <a href="https://github.com/sentinal2/my-brand-tv/releases/latest"><img alt="release v1.7" src="https://img.shields.io/badge/release-v1.7-blue?logo=github&logoColor=white"></a>
+  <a href="https://github.com/sentinal2/my-brand-tv/releases/latest"><img alt="release v1.8" src="https://img.shields.io/badge/release-v1.8-blue?logo=github&logoColor=white"></a>
   <a href="#development"><img alt="tests 18 passing" src="https://img.shields.io/badge/tests-18%20passing-brightgreen"></a>
   <a href="LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-yellow"></a>
   <a href="#set-it-up-on-your-tv-step-by-step"><img alt="Android TV and Google TV" src="https://img.shields.io/badge/works%20on-Android%20TV%20%C2%B7%20Google%20TV-3DDC84?logo=android&logoColor=white"></a>

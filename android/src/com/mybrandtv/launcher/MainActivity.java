@@ -49,6 +49,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private WebView web;
     private RemoteServer remote;
+    private volatile boolean shown;   // between onResume and onPause
     private final Map<String, String> iconCache = new HashMap<>();
 
     @Override
@@ -89,6 +90,17 @@ public class MainActivity extends Activity {
             public void runJs(final String js) {
                 runOnUiThread(new Runnable() {
                     public void run() { if (web != null) web.evaluateJavascript(js, null); }
+                });
+            }
+            public void toFront() {
+                if (shown) return;
+                // not a HOME intent: that would send "home" and undo an "open:studio" that follows it
+                final Intent i = new Intent(MainActivity.this, MainActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        try { startActivity(i); } catch (Exception ignored) { }
+                    }
                 });
             }
         });
@@ -161,8 +173,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        shown = true;
         hideBars();
         if (web != null) web.evaluateJavascript("window.mbtvResume && window.mbtvResume()", null);
+    }
+
+    @Override
+    protected void onPause() {
+        shown = false;
+        super.onPause();
     }
 
     @Override
